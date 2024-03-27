@@ -37,3 +37,5 @@
 - Implement a code review process to check the accuracy and quality of LLM outputs.
 - Establish guidelines for the use of LLMs in the project. Such as defining the scope of their application, limitations, and potential risks.
 - Maintain detailed records of LLM usage, including input data, output results, etc.
+
+This document is the polished version of our ideas created in collaboration with the ollama LLM.
