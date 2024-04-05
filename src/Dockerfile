@@ -14,8 +14,6 @@ RUN apt-get install -y --no-install-recommends \
 ADD . /opt/sources
 WORKDIR /opt/sources
 
-COPY . .
-
 RUN cd /opt/sources && \
     mkdir build && \
     cd build && \
