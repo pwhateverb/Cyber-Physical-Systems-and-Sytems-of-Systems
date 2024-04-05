@@ -33,9 +33,15 @@
 
 ## How do you plan to ensure responsible use of LLMs in your project and how do you transparently and traceability document the use of LLMs?
 
-- Clear comments to indicate when an LLM was used to generate material. This can be done with the use of version control systems, such as Git, to keep track of changes.
-- Implement a code review process to check the accuracy and quality of LLM outputs.
-- Establish guidelines for the use of LLMs in the project. Such as defining the scope of their application, limitations, and potential risks.
-- Maintain detailed records of LLM usage, including input data, output results, etc.
+- Application: Clear comments to indicate when an LLM was used to generate material. This can be done with the use of version control systems, such as Git, to keep track of changes.
+- Risk: If asked to produce code, it may produce faulty code that goes undetected because the user doesn’t fully comprehend what the LLM produced
+- Application: A reliable way to apply an LLM is to give it completed code and ask it for feedback, like an extra merge request reviewer. This minimizes potential faults because it only provides information.
+- Limitation: An LLM is limited by its lack of ability to code with large scopes. It may be able to complete one simple function, but struggles when creating concrete code for multiple classes that interact with each other.
+- Limitation: It is limited by its data that it is trained by. If it is asked to create code with matplotlib.py it will likely produce best practice code. However, if asked to produce code with a small library that we made for a project, it will need to be provided with that data.
+- Application: Emphasise quality assurance of the LLM answers by cross-checking any obtained information with credible sources(ex. Official documentation, scientific pages) and confirming the validity of the information. 
+- Risk: Moreover, any sensitive information can’t be provided to the LLM according to the sensitive content policy. In such cases, our team should rather try to ask LLM general theoretical questions aiming not to disclose any private sensitive data.
+- Application: Also, we will use a peer-review validation process, which can also be incorporated into the merge reviews. Meaning, that every information obtained from the LLM should be cross-checked by the other team members promoting higher quality and code standards.
+- Application: Maintain detailed records of LLM usage, including input data, output results, etc.
+
 
 This document is the polished version of our ideas created in collaboration with the ollama LLM.
