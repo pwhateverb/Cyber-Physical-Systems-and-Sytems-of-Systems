@@ -15,6 +15,7 @@ ADD . /opt/sources
 WORKDIR /opt/sources
 
 RUN cd /opt/sources && \
+    ls -la && \
     mkdir build && \
     cd build && \
     cmake -D CMAKE_BUILD_TYPE=Release .. && \
