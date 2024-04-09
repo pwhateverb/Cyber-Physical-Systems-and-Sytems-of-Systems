@@ -60,7 +60,8 @@ release:
 coverage:
   stage: deploy
   before_script:
-    - sudo apt-get -qq update && apt-get -qq install -y make autoconf gcc g++ gcovr ggcov lcov
+    - apt update -y
+    - apt-get -qq update && apt-get -qq install -y make autoconf gcc g++ gcovr ggcov lcov
   script:
     - ls
     - cd src
