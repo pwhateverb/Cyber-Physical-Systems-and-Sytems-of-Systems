@@ -41,7 +41,7 @@ build-and-test:
   except:
     - tags
   script:
-    - docker build -f src/Dockerfile . --output . --target temp
+    - docker build -f src/Dockerfile . --output . --target copy
   artifacts:
     name: ${CI_JOB_NAME}-${CI_COMMIT_REF_NAME}-${CI_COMMIT_SHA}
     expire_in: 20 days
