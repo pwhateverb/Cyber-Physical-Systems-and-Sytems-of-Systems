@@ -6,12 +6,13 @@ RUN apt-get update && apt-get upgrade -y
 
 RUN apt-get install -y make cmake autoconf gcc g++ gcovr lcov
 
+ADD ./src /app
 WORKDIR /app
-
-COPY src /app/src
-
 # Compile the code with coverage flags
-RUN cmake . && make
+RUN mkdir build && \
+    cd build && \
+    make -D CMAKE_BUILD_TYPE=Release .. && \
+    make && make test
 
 # Run the binary
 RUN /app/helloWorldBinary
