@@ -1,8 +1,8 @@
 # 2024-group-05
 
 [![pipeline status](https://git.chalmers.se/courses/dit638/students/2024-group-05/badges/main/pipeline.svg)](https://git.chalmers.se/courses/dit638/students/2024-group-05/badges/main/pipeline.svg)
-[![coverage status](https://gitlab.se/courses/dit638/students/2024-group-05/badges/main/coverage.svg)](https://gitlab.se/courses/dit638/students/2024-group-05/badges/main/coverage.svg)
-[![release status](https://gitlab.se/courses/dit638/students/2024-group-05/badges/release.svg)](https://gitlab.se/courses/dit638/students/2024-group-05/badges/release.svg)
+[![coverage status](https://git.chalmers.se/courses/dit638/students/2024-group-05/badges/main/coverage.svg)](https://git.chalmers.se/courses/dit638/students/2024-group-05/badges/main/coverage.svg)
+[![release status](https://git.chalmers.se/courses/dit638/students/2024-group-05/-/badges/release.svg)](https://git.chalmers.se/courses/dit638/students/2024-group-05/-/badges/release.svg)
 
 ## Name (TBD)
 Choose a self-explaining name for your project.
