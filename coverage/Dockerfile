@@ -14,8 +14,7 @@ RUN mkdir build && \
     cmake -D CMAKE_BUILD_TYPE=Release .. && \
     make && make test
 
-# Run the binary
-RUN /app/helloWorld
+RUN ./build/helloWorld
 
 # Generate the coverage report
 RUN cd /app/src && gcov helloworld.cpp
