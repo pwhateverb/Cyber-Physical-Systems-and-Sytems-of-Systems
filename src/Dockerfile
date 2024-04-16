@@ -23,7 +23,7 @@ RUN cd /opt/sources && \
     cd build && \
     cmake -D CMAKE_BUILD_TYPE=Release .. && \
     make && make test && cp helloworld /tmp && \
-    gcovr --html --html-details --exclude-unreachable-branches --exclude='.*\.hpp' --exclude='.*usr/include/.*' --exclude='.*Test[A-Z|a-z]*\.cpp' --print-summary -o coverage.html --root .. && \
+    gcovr --xml-pretty --exclude-unreachable-branches --exclude='.*\.hpp' --exclude='.*usr/include/.*' --exclude='.*Test[A-Z|a-z]*\.cpp' --print-summary -o coverage.xml --root .. && \
     cp coverage.xml /tmp
 
 ##################################################
