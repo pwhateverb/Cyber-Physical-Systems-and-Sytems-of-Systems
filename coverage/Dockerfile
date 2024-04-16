@@ -11,7 +11,7 @@ WORKDIR /app
 # Compile the code with coverage flags
 RUN mkdir build && \
     cd build && \
-    make -D CMAKE_BUILD_TYPE=Release .. && \
+    cmake -D CMAKE_BUILD_TYPE=Release .. && \
     make && make test
 
 # Run the binary
