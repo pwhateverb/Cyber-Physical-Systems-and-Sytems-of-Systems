@@ -15,7 +15,7 @@ RUN mkdir build && \
     make && make test
 
 # Run the binary
-RUN /app/helloWorldBinary
+RUN /app/helloWorld
 
 # Generate the coverage report
 RUN cd /app/src && gcov helloworld.cpp
