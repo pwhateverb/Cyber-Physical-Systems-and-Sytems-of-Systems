@@ -15,6 +15,6 @@ RUN mkdir build && \
     make && make test
 
 # Generate the coverage report
-RUN cd /app/src && gcov helloworld.cpp
-RUN lcov --directory /app/src --capture --output-file /app/coverage.info
+RUN cd /app/build && gcov helloworld.cpp
+RUN lcov --directory /app/build --capture --output-file /app/coverage.info
 RUN lcov --list /app/coverage.info
