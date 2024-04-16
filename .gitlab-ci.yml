@@ -58,12 +58,14 @@ release:
 
 #This section is responsible for attaching code coverage reports to every pipeline execution
 coverage:
-  stage: deploy
+  stage: build
   before_script:
     - apt update -y
     - apt-get -qq update && apt-get -qq install -y make autoconf gcc g++ gcovr ggcov lcov
   script:
     - ls
+    - whoami
+    - chmod +x /var
     - cd src
     - g++ -Wall --coverage -fprofile-arcs -ftest-coverage helloworld.cpp -o helloWorldBinary
     - ./mybinary
