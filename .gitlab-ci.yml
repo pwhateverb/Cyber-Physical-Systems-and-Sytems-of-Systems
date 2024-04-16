@@ -58,19 +58,11 @@ release:
 
 #This section is responsible for attaching code coverage reports to every pipeline execution
 coverage:
+  tags:
+    - docker-build
   stage: build
-  before_script:
-    - apt update -y
-    - apt-get -qq update && apt-get -qq install -y make autoconf gcc g++ gcovr ggcov lcov
+  except:
+    - tags
   script:
-    - ls
-    - whoami
-    - chmod +x /var
-    - cd src
-    - g++ -Wall --coverage -fprofile-arcs -ftest-coverage helloworld.cpp -o helloWorldBinary
-    - ./mybinary
-    - ls
-    - gcov helloworld.cpp
-    - lcov --directory . --capture --output-file coverage.info
-    - lcov --list coverage.info
+    - docker build -f coverage/Dockerfile .
 
