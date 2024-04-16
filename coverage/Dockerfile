@@ -1,5 +1,6 @@
 # Use an Ubuntu base image
-FROM ubuntu:latest
+FROM ubuntu:22.04
+ARG DEBIAN_FRONTEND=noninteractive
 
 RUN apt-get update && apt-get upgrade -y
 
