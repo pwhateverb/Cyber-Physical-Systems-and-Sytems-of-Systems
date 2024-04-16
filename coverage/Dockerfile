@@ -4,14 +4,14 @@ ARG DEBIAN_FRONTEND=noninteractive
 
 RUN apt-get update && apt-get upgrade -y
 
-RUN apt-get install -y make autoconf gcc g++ gcovr lcov
+RUN apt-get install -y make cmake autoconf gcc g++ gcovr lcov
 
 WORKDIR /app
 
 COPY src /app/src
 
 # Compile the code with coverage flags
-RUN g++ -Wall --coverage -fprofile-arcs -ftest-coverage /app/src/helloworld.cpp -o /app/helloWorldBinary
+RUN cmake . && make
 
 # Run the binary
 RUN /app/helloWorldBinary
