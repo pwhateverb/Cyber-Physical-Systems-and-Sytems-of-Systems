@@ -25,6 +25,14 @@
 #include <memory>
 #include <mutex>
 
+// Initialize global HSV thresholds for blue
+cv::Scalar minBlue = cv::Scalar(100, 100, 16);
+cv::Scalar maxBlue = cv::Scalar(130, 255, 130);
+
+// Initialize global HSV thresholds for yellow
+cv::Scalar minYellow = cv::Scalar(20, 90, 100);
+cv::Scalar maxYellow = cv::Scalar(30, 255, 255);
+
 using namespace cv;
 using namespace std;
 
@@ -85,12 +93,6 @@ int32_t main(int32_t argc, char **argv)
             // cvCreateTrackbar("Val (min)", "Inspector", &minV, 255);
             // cvCreateTrackbar("Val (max)", "Inspector", &maxV, 255);
 
-            cv::Scalar minBlue = cv::Scalar(100, 100, 16);
-            cv::Scalar maxBlue = cv::Scalar(120, 255, 130);
-
-            // Define the ranges for yellow cones in HSV color space
-            cv::Scalar minYellow = cv::Scalar(20, 90, 100);
-            cv::Scalar maxYellow = cv::Scalar(30, 255, 255);
 
             // Endless loop; end the program by pressing Ctrl-C.
             while (cv::waitKey(10))
@@ -142,13 +144,18 @@ int32_t main(int32_t argc, char **argv)
                 std::vector<std::vector<cv::Point>> contours;
                 cv::findContours(imgColorSpace, contours, cv::RETR_EXTERNAL, cv::CHAIN_APPROX_SIMPLE);
                 vector<Rect> boundRect;
+
+                // Define the minimum and maximum area of the contour to be detected
+                double minArea = 1000;
+                double maxArea = 10000;
+
                 for (size_t i = 0; i < contours.size(); i++)
                 {
                     // Calculate the area of each contour to determine size
                     double area = cv::contourArea(contours[i]);
                     vector<vector<Point>> conPoly(contours.size());
 
-                    if (area > 1000)
+                    if (area > minArea && area < maxArea)
                     {
                         float peri = cv::arcLength(contours[i], true);
                         cv::approxPolyDP(contours[i], conPoly[i], 0.03 * peri, true);
