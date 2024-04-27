@@ -36,6 +36,18 @@ cv::Scalar maxYellow = cv::Scalar(30, 255, 255);
 using namespace cv;
 using namespace std;
 
+struct ConeData
+{
+    Point2f centroid;
+    Scalar color;
+    double distance; // Distance from camera
+};
+
+bool compareDistance(const ConeData &cone1, const ConeData &cone2)
+{
+    return cone1.distance < cone2.distance;
+}
+
 int32_t main(int32_t argc, char **argv)
 {
     int32_t retCode{1};
@@ -77,22 +89,21 @@ int32_t main(int32_t argc, char **argv)
             }
             sharedMemory->unlock();
 
-            // cv::namedWindow("Inspector", CV_WINDOW_AUTOSIZE);
-            // int minH{100};
-            // int maxH{130};
-            // cvCreateTrackbar("Hue (min)", "Inspector", &minH, 179);
-            // cvCreateTrackbar("Hue (max)", "Inspector", &maxH, 179);
+            cv::namedWindow("Inspector", CV_WINDOW_AUTOSIZE);
+            int minH{100};
+            int maxH{130};
+            cvCreateTrackbar("Hue (min)", "Inspector", &minH, 179);
+            cvCreateTrackbar("Hue (max)", "Inspector", &maxH, 179);
 
-            // int minS{100};
-            // int maxS{255};
-            // cvCreateTrackbar("Sat (min)", "Inspector", &minS, 255);
-            // cvCreateTrackbar("Sat (max)", "Inspector", &maxS, 255);
+            int minS{100};
+            int maxS{255};
+            cvCreateTrackbar("Sat (min)", "Inspector", &minS, 255);
+            cvCreateTrackbar("Sat (max)", "Inspector", &maxS, 255);
 
-            // int minV{16};
-            // int maxV{130};
-            // cvCreateTrackbar("Val (min)", "Inspector", &minV, 255);
-            // cvCreateTrackbar("Val (max)", "Inspector", &maxV, 255);
-
+            int minV{16};
+            int maxV{130};
+            cvCreateTrackbar("Val (min)", "Inspector", &minV, 255);
+            cvCreateTrackbar("Val (max)", "Inspector", &maxV, 255);
 
             // Endless loop; end the program by pressing Ctrl-C.
             while (cv::waitKey(10))
@@ -116,8 +127,6 @@ int32_t main(int32_t argc, char **argv)
 
                 cv::Mat imgHSV;
                 cvtColor(img, imgHSV, cv::COLOR_BGR2HSV);
-                // cv::Mat imgColorSpace;
-                // cv::inRange(imgHSV, cv::Scalar(minH, minS, minV), cv::Scalar(maxH, maxS, maxV), imgColorSpace);
                 cv::Mat maskBlue, maskYellow;
                 cv::inRange(imgHSV, minBlue, maxBlue, maskBlue);
                 cv::inRange(imgHSV, minYellow, maxYellow, maskYellow);
@@ -125,7 +134,7 @@ int32_t main(int32_t argc, char **argv)
                 cv::Mat imgColorSpace = maskBlue | maskYellow;
 
                 // Define the structuring element/kernel size for morphological operations
-                int kernelSize = 3; // Kernel size can be adjusted based on the level of noise
+                int kernelSize = 5; // Kernel size can be adjusted based on the level of noise
                 cv::Mat kernel = cv::getStructuringElement(cv::MORPH_ELLIPSE, cv::Size(kernelSize, kernelSize));
 
                 // Noise reduction using Opening operation (Erode followed by Dilate)
@@ -136,35 +145,55 @@ int32_t main(int32_t argc, char **argv)
                 cv::dilate(imgColorSpace, imgColorSpace, kernel);
                 cv::erode(imgColorSpace, imgColorSpace, kernel);
 
+                GaussianBlur(imgColorSpace, imgColorSpace, Size(5, 5), 0);
+
                 // Setting the top half of the image to black
                 int halfHeight = imgColorSpace.rows / 2;
                 cv::Mat topHalf = imgColorSpace(cv::Rect(0, 0, imgColorSpace.cols, halfHeight));
                 topHalf.setTo(cv::Scalar(0)); // Set all values in the top half to 0 (black)
 
                 std::vector<std::vector<cv::Point>> contours;
-                cv::findContours(imgColorSpace, contours, cv::RETR_EXTERNAL, cv::CHAIN_APPROX_SIMPLE);
-                vector<Rect> boundRect;
+                std::vector<cv::Vec4i> hierarchy;
+                cv::findContours(imgColorSpace, contours, hierarchy, cv::RETR_TREE, cv::CHAIN_APPROX_SIMPLE);
+                double minArea = 10;
+                double maxArea = 1000;
 
-                // Define the minimum and maximum area of the contour to be detected
-                double minArea = 1000;
-                double maxArea = 10000;
-
+                vector<ConeData> coneInfo;
                 for (size_t i = 0; i < contours.size(); i++)
                 {
-                    // Calculate the area of each contour to determine size
                     double area = cv::contourArea(contours[i]);
-                    vector<vector<Point>> conPoly(contours.size());
-
-                    if (area > minArea && area < maxArea)
+                    cout << "Cone Area: " << area << endl;
+                    if (area > minArea && area < maxArea && hierarchy[i][3] == -1)
                     {
-                        float peri = cv::arcLength(contours[i], true);
-                        cv::approxPolyDP(contours[i], conPoly[i], 0.03 * peri, true);
-                        cv::Rect rect = cv::boundingRect(contours[i]);
-                        boundRect.push_back(rect);
-                        cv::rectangle(img, boundRect[i].tl(), boundRect[i].br(), cv::Scalar(0, 255, 0), 3);
+                        Rect rect = boundingRect(contours[i]);
+                        rectangle(img, rect.tl(), rect.br(), Scalar(0, 255, 0), 3);
+                        Moments M = moments(contours[i]);
+                        Point2f centroid = Point2f(static_cast<float>(M.m10 / M.m00), static_cast<float>(M.m01 / M.m00));
+                        // Scalar color;
+                        // if (pointPolygonTest(maskBlue, centroid, false) >= 0)
+                        // {
+                        //     color = Scalar(255, 0, 0); // Blue color
+                        // }
+                        // else if (pointPolygonTest(maskYellow, centroid, false) >= 0)
+                        // {
+                        //     color = Scalar(0, 255, 255); // Yellow color
+                        // }
+                        // else
+                        // {
+                        //     continue;
+                        // }
+                        Scalar color = Scalar(0, 255, 255);
+                        int referencePointX = img.cols / 2;
+                        int referencePointY = (img.rows / 4) * 3;
+                        double distance = sqrt(pow(centroid.x - referencePointX, 2) + pow(centroid.y - referencePointY, 2));
+                        coneInfo.push_back(ConeData{centroid, color, distance});
                     }
                 }
-
+                sort(coneInfo.begin(), coneInfo.end(), compareDistance);
+                for (const auto &cone : coneInfo)
+                {
+                    cout << "Centroid: " << cone.centroid << " Distance: " << cone.distance << "Color: " << cone.color << endl;
+                }
                 cv::imshow("Color-Space Image", imgColorSpace);
                 cv::imshow(sharedMemory->name().c_str(), img);
             }
