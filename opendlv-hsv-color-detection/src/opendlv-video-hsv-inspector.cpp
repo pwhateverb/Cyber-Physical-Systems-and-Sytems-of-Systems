@@ -22,6 +22,7 @@
 
 #include <cstdint>
 #include <iostream>
+#include <algorithm>
 #include <memory>
 #include <mutex>
 
@@ -36,6 +37,7 @@ cv::Scalar maxYellow = cv::Scalar(45, 232, 255);
 // Initalize global variables that change the execution of the program
 bool showAllContours = false;
 bool printConeInfo = true;
+bool addLegend = true;
 
 using namespace cv;
 using namespace std;
@@ -50,6 +52,40 @@ struct ConeData
 bool compareDistance(const ConeData &cone1, const ConeData &cone2)
 {
     return cone1.distance < cone2.distance;
+}
+
+// Function to calculate the radius from the area of a circle
+int radiusFromArea(double area) {
+    return static_cast<int>(std::sqrt(area / CV_PI));
+}
+
+void drawSizeLegend(cv::Mat& img, double minArea, double maxArea) {
+
+    // Calculate the radii from the areas
+    int minRadius = radiusFromArea(minArea);
+    int maxRadius = radiusFromArea(maxArea);
+
+    // Margins to keep the circles from the edge of the frame
+    int margin = 30;
+
+    // Ensure the circles will fit within the image dimensions
+    if (maxRadius * 2 + margin > img.rows || maxRadius * 2 + margin > img.cols) {
+        std::cout << "Circles might be too large for this image." << std::endl;
+        return; // Stop drawing if the circles don't fit the image
+    }
+
+    // Calculate the center of the circles
+    cv::Point center(margin + maxRadius, margin + maxRadius);
+
+    // Draw the maxArea circle
+    circle(img, center, maxRadius, Scalar(0, 255, 0), CV_FILLED);
+
+    // Draw the minArea circle inside the maxArea circle
+    circle(img, center, minRadius, Scalar(255, 0, 0), CV_FILLED);
+
+    // Place text 
+    cv::Point textCenter(margin, margin);
+    putText(img, "minArea & maxArea", textCenter, cv::FONT_HERSHEY_SIMPLEX, 0.5, cv::Scalar(0, 0, 0), 1);
 }
 
 int32_t main(int32_t argc, char **argv)
@@ -190,9 +226,17 @@ int32_t main(int32_t argc, char **argv)
                 //initialize vector to store cone information
                 vector<ConeData> coneInfo;
 
-                //iterate through all contours and draw bounding boxes if it passes the conditions
-                double minArea = 10;
+                //lower and upper bounds for contours to be considered as cones
+                double minArea = 100;
                 double maxArea = 1000;
+
+                //add legend to the image
+                if (addLegend)
+                {
+                    drawSizeLegend(img, minArea, maxArea);
+                }
+
+                //iterate through all contours and draw bounding boxes if it passes the conditions
                 for (size_t i = 0; i < contours.size(); i++)
                 {
                     //calculate area and approxPolyDP
