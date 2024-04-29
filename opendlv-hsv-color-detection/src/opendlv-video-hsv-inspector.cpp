@@ -33,6 +33,10 @@ cv::Scalar maxBlue = cv::Scalar(130, 255, 130);
 cv::Scalar minYellow = cv::Scalar(20, 98, 125);
 cv::Scalar maxYellow = cv::Scalar(45, 232, 255);
 
+// Initalize global variables that change the execution of the program
+bool showAllContours = false;
+bool printConeInfo = true;
+
 using namespace cv;
 using namespace std;
 
@@ -125,30 +129,43 @@ int32_t main(int32_t argc, char **argv)
                 }
                 sharedMemory->unlock();
 
+                //initialize HSV image
                 cv::Mat imgHSV;
                 cvtColor(img, imgHSV, cv::COLOR_BGR2HSV);
 
+                //if we want to show all contours, we need to create a copy of the image
+                cv::Mat imgAllContours; 
+                imgAllContours = img.clone();
+
+                //initialize masks for blue and yellow and apply them to the HSV image
                 cv::Mat maskBlue, maskYellow;
                 cv::inRange(imgHSV, minBlue, maxBlue, maskBlue);
                 cv::inRange(imgHSV, minYellow, maxYellow, maskYellow);
 
+                //combine the masks
                 cv::Mat imgColorSpace = maskBlue | maskYellow;
+
                 // Setting the top half of the image to black
                 int halfHeight = imgColorSpace.rows / 2;
                 cv::Mat topHalf = imgColorSpace(cv::Rect(0, 0, imgColorSpace.cols, halfHeight));
                 topHalf.setTo(cv::Scalar(0)); // Set all values in the top half to 0 (black)
 
+                // Setting the bottom of the image (where the car is) to black. 
+                //(TODO: This is a good enough solution, to make it better, create a mask which traces the car in the frame and ignores any contours in that area.)
                 int car = imgColorSpace.rows / 5;
                 cv::Mat carH = imgColorSpace(cv::Rect(0, imgColorSpace.rows - car, imgColorSpace.cols, car));
                 carH.setTo(cv::Scalar(0));
 
+                // Morphological operations
                 cv::Mat kernel5 = cv::getStructuringElement(cv::MORPH_ELLIPSE, cv::Size(5, 5));
                 cv::Mat kernel7 = cv::getStructuringElement(cv::MORPH_ELLIPSE, cv::Size(7, 7));
                 cv::Mat kernel8 = cv::getStructuringElement(cv::MORPH_ELLIPSE, cv::Size(8, 8));
 
+                // remove noise
                 cv::dilate(imgColorSpace, imgColorSpace, kernel8);
                 cv::erode(imgColorSpace, imgColorSpace, kernel8);
-
+                
+                // remove noise differently
                 cv::erode(imgColorSpace, imgColorSpace, kernel5);
                 cv::dilate(imgColorSpace, imgColorSpace, kernel7);
 
@@ -169,16 +186,23 @@ int32_t main(int32_t argc, char **argv)
                 std::vector<std::vector<cv::Point>> contours;
                 std::vector<cv::Vec4i> hierarchy;
                 cv::findContours(imgColorSpace, contours, hierarchy, cv::RETR_TREE, cv::CHAIN_APPROX_TC89_L1);
+
+                //initialize vector to store cone information
+                vector<ConeData> coneInfo;
+
+                //iterate through all contours and draw bounding boxes if it passes the conditions
                 double minArea = 10;
                 double maxArea = 1000;
-
-                vector<ConeData> coneInfo;
                 for (size_t i = 0; i < contours.size(); i++)
                 {
+                    //calculate area and approxPolyDP
                     double area = cv::contourArea(contours[i]);
                     std::vector<cv::Point> approx;
                     cv::approxPolyDP(contours[i], approx, cv::arcLength(contours[i], true) * 0.1, true);
+
                     // cout << "Cone Area: " << area << "size: " << approx.size() << endl;
+
+                    //draw bounding boxes if the area is within the range
                     if (area > minArea && area < maxArea && hierarchy[i][3] == -1 && approx.size() == 3)
                     {
                         Rect rect = boundingRect(contours[i]);
@@ -198,12 +222,33 @@ int32_t main(int32_t argc, char **argv)
                         double distance = sqrt(pow(centroid.x - referencePointX, 2) + pow(centroid.y - referencePointY, 2));
                         coneInfo.push_back(ConeData{centroid, isBlue, distance});
                     }
+
+                    //draw all contours if the flag is set
+                    if (showAllContours)
+                    {
+                        Rect rectAllContours = boundingRect(contours[i]);
+                        rectangle(imgAllContours, rectAllContours.tl(), rectAllContours.br(), Scalar(0, 255, 0), 3);
+                    }
+                    
                 }
+
+                //sort the cones by distance
                 sort(coneInfo.begin(), coneInfo.end(), compareDistance);
-                for (const auto &cone : coneInfo)
-                {
-                    cout << "Centroid: " << cone.centroid << " Distance: " << cone.distance << " Color: " << cone.isBlue << endl;
+                if (printConeInfo) {
+                    for (const auto &cone : coneInfo)
+                    {
+                        cout << "Centroid: " << cone.centroid << " Distance: " << cone.distance << " Color: " << cone.isBlue << endl;
+                    }
                 }
+
+                //open a window to show all contours if the flag is set
+                if (showAllContours)
+                {
+                    cv::imshow("All Contours", imgAllContours);
+                }
+                
+                
+                //open the windows
                 cv::imshow("Color-Space Image", imgColorSpace);
                 cv::imshow(sharedMemory->name().c_str(), img);
             }
