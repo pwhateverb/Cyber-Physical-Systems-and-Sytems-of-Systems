@@ -23,7 +23,7 @@ variables:
 
 services:
   - name: docker:26-dind
-  command: ["--experimental"]
+    command: ["--experimental"]
 
 stages:
   - build
