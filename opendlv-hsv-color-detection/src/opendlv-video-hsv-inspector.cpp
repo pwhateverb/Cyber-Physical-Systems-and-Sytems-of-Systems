@@ -36,8 +36,9 @@ cv::Scalar maxYellow = cv::Scalar(45, 232, 255);
 
 // Initalize global variables that change the execution of the program
 bool showAllContours = false;
-bool printConeInfo = true;
+bool printInfo = true;
 bool addLegend = true;
+bool calculateTimeTaken = true;
 
 using namespace cv;
 using namespace std;
@@ -144,6 +145,11 @@ int32_t main(int32_t argc, char **argv)
             // int maxV{255};
             // cvCreateTrackbar("Val (min)", "Inspector", &minV, 255);
             // cvCreateTrackbar("Val (max)", "Inspector", &maxV, 255);
+            
+            // Declare variables for time measurement and frame processing
+            int frameCount = 0;
+            double timeSum = 0.0;
+            double averageTime = 0.0;
 
             // Endless loop; end the program by pressing Ctrl-C.
             while (cv::waitKey(10))
@@ -151,7 +157,10 @@ int32_t main(int32_t argc, char **argv)
                 cv::Mat img;
 
                 // Don't wait for a notification of a new frame so that the sender can pause while we are still inspection
-                // sharedMemory->wait();
+                sharedMemory->wait();
+
+                // Start time measurement
+                double t = (double)cv::getTickCount();
 
                 // Lock the shared memory.
                 sharedMemory->lock();
@@ -278,7 +287,7 @@ int32_t main(int32_t argc, char **argv)
 
                 //sort the cones by distance
                 sort(coneInfo.begin(), coneInfo.end(), compareDistance);
-                if (printConeInfo) {
+                if (printInfo) {
                     for (const auto &cone : coneInfo)
                     {
                         cout << "Centroid: " << cone.centroid << " Distance: " << cone.distance << " Color: " << cone.isBlue << endl;
@@ -291,7 +300,37 @@ int32_t main(int32_t argc, char **argv)
                     cv::imshow("All Contours", imgAllContours);
                 }
                 
-                
+                if (calculateTimeTaken)
+                {
+                    // Overlay processing time
+                    int margin = 30;
+
+                    // Stop time measurement
+                    t = ((double)cv::getTickCount() - t) / cv::getTickFrequency();
+                    timeSum += t;
+                    frameCount++;
+
+                    // Every 10 frames, calculate the average processing time
+                    if (frameCount == 10) {
+                        averageTime = timeSum / 10; // average time in seconds
+                        timeSum = 0; // Reset sum of times
+                        frameCount = 0; // Reset frame counter
+                    }
+
+                    // Format the average time for display
+                    double procTime = 1000.0 * averageTime; // Convert time to milliseconds
+                    stringstream ss;
+                    ss << "Proc. Time: " << fixed << setprecision(2) << procTime << " ms";
+
+                    // Draw processing time on the image
+                    cv::putText(img, ss.str(), Point(img.cols - 200 - margin, margin), FONT_HERSHEY_SIMPLEX, 0.5, Scalar(0, 0, 0), 1);
+
+                    // Print processing time to console
+                    if (printInfo) {
+                        cout << ss.str() << endl;
+                    }
+                }
+
                 //open the windows
                 cv::imshow("Color-Space Image", imgColorSpace);
                 cv::imshow(sharedMemory->name().c_str(), img);
