@@ -41,7 +41,7 @@ build-and-test:
   except:
     - tags
   script:
-    - docker build -f src/Dockerfile . --output . --target copy
+    - docker buildx build --platform "linux/amd64,linux/arm/v7" -f src/Dockerfile . --output . --target copy -t arm-build --push .
   artifacts:
     name: ${CI_JOB_NAME}-${CI_COMMIT_REF_NAME}-${CI_COMMIT_SHA}
     expire_in: 20 days
@@ -61,5 +61,5 @@ release:
   dependencies:
     - build-and-test
   script:
-    - docker build -f src/Dockerfile -t "$CI_REGISTRY_IMAGE":"$CI_COMMIT_TAG" .
+    - docker buildx build  --platform "linux/amd64,linux/arm/v7" -f src/Dockerfile . --output . --target copy -t "$CI_REGISTRY_IMAGE":"$CI_COMMIT_TAG" .
     - docker push "$CI_REGISTRY_IMAGE":"$CI_COMMIT_TAG"
