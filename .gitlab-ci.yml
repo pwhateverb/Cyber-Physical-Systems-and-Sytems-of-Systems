@@ -23,7 +23,6 @@ variables:
 
 services:
   - name: docker:26-dind
-    command: ["--experimental"]
 
 stages:
   - build
@@ -31,9 +30,13 @@ stages:
 
 # Display information before we start the build.
 before_script:
-  - export DOCKER_BUILDKIT=1
   - docker info
   - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+  # Install buildx
+  - docker run --rm --privileged multiarch/qemu-user-static --reset -p yes
+  - docker build --platform=local -o . git://github.com/docker/buildx
+  - mkdir -p ~/.docker/cli-plugins
+  - mv buildx ~/.docker/cli-plugins/docker-buildx
 
 # This section describes what shall be done to build and test the project.
 build-and-test:
@@ -43,7 +46,11 @@ build-and-test:
   except:
     - tags
   script:
-    - docker buildx build --platform "linux/amd64,linux/arm/v7" -f src/Dockerfile . --output . --target copy -t arm-build
+    # Create and configure buildx builder
+    - docker buildx create --name mybuilder --use
+    - docker buildx inspect --bootstrap
+    # Build for multiple platforms
+    - docker buildx build --platform linux/amd64,linux/arm64,linux/arm/v7 -t "$CI_REGISTRY_IMAGE" .
   artifacts:
     name: ${CI_JOB_NAME}-${CI_COMMIT_REF_NAME}-${CI_COMMIT_SHA}
     expire_in: 20 days
@@ -63,5 +70,8 @@ release:
   dependencies:
     - build-and-test
   script:
-    - docker buildx build  --platform "linux/amd64,linux/arm/v7" -f src/Dockerfile . --output . --target copy -t "$CI_REGISTRY_IMAGE":"$CI_COMMIT_TAG" .
-    - docker push "$CI_REGISTRY_IMAGE":"$CI_COMMIT_TAG"
+    # Create and configure buildx builder
+    - docker buildx create --name mybuilder --use
+    - docker buildx inspect --bootstrap
+    # Build and push for multiple platforms
+    - docker buildx build --platform linux/amd64,linux/arm64,linux/arm/v7 -t "$CI_REGISTRY_IMAGE":"$CI_COMMIT_TAG" --push .
