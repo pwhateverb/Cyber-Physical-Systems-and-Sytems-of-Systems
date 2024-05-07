@@ -16,6 +16,9 @@
  */
 
 #include "cluon-complete.hpp"
+#include "pid.hpp"
+#include "angle-calculator.hpp"
+#include "cone-data.hpp"
 
 #include <opencv2/highgui/highgui.hpp>
 #include <opencv2/imgproc/imgproc.hpp>
@@ -42,13 +45,6 @@ bool calculateTimeTaken = true;
 
 using namespace cv;
 using namespace std;
-
-struct ConeData
-{
-    Point2f centroid;
-    bool isBlue;
-    double distance; // Distance from camera
-};
 
 bool compareDistance(const ConeData &cone1, const ConeData &cone2)
 {
@@ -109,6 +105,8 @@ int32_t main(int32_t argc, char **argv)
         const std::string NAME{commandlineArguments["name"]};
         const uint32_t WIDTH{static_cast<uint32_t>(std::stoi(commandlineArguments["width"]))};
         const uint32_t HEIGHT{static_cast<uint32_t>(std::stoi(commandlineArguments["height"]))};
+
+        PID pid(1.0, 1.0, 1.0);
 
         // Attach to the shared memory.
         std::unique_ptr<cluon::SharedMemory> sharedMemory{new cluon::SharedMemory{NAME}};
@@ -244,6 +242,8 @@ int32_t main(int32_t argc, char **argv)
                 {
                     drawSizeLegend(img, minArea, maxArea);
                 }
+                int referencePointX = img.cols / 2;
+                int referencePointY = (img.rows / 4) * 3;
 
                 //iterate through all contours and draw bounding boxes if it passes the conditions
                 for (size_t i = 0; i < contours.size(); i++)
@@ -270,8 +270,6 @@ int32_t main(int32_t argc, char **argv)
                         {
                             isBlue = true;
                         }
-                        int referencePointX = img.cols / 2;
-                        int referencePointY = (img.rows / 4) * 3;
                         double distance = sqrt(pow(centroid.x - referencePointX, 2) + pow(centroid.y - referencePointY, 2));
                         coneInfo.push_back(ConeData{centroid, isBlue, distance});
                     }
@@ -287,11 +285,19 @@ int32_t main(int32_t argc, char **argv)
 
                 //sort the cones by distance
                 sort(coneInfo.begin(), coneInfo.end(), compareDistance);
+
+                // Calculate the angle
+                AngleCalculator angleCalc;
+                double angle = angleCalc.calculateAngle(coneInfo[0], coneInfo[1], referencePointX, referencePointY, pid);
+
                 if (printInfo) {
+                    /*
                     for (const auto &cone : coneInfo)
                     {
                         cout << "Centroid: " << cone.centroid << " Distance: " << cone.distance << " Color: " << cone.isBlue << endl;
                     }
+                    */
+                    cout << "Angle: " << angle << endl;
                 }
 
                 //open a window to show all contours if the flag is set

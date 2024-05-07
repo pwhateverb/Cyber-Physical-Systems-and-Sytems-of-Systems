@@ -7,7 +7,7 @@
 
 class CTECalculator {
     public:
-        double calculateCTE(double x1, double y1, double x2, double y2);
+        double calculateCTE(double x1, double y1, double x2, double y2, double carX, double carY);
 };
 
 #endif

@@ -22,7 +22,7 @@ public:
     PID(double kp, double ki, double kd);
 
     // Update method
-    double update(double error, double dt);
+    double update(double error);
 
     // Reset method
     void reset();

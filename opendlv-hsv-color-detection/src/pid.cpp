@@ -5,17 +5,17 @@
 
 #include "pid.hpp"
 
-PID::PID(double kp, double ki, double kd) {
-    this->kp = kp;
-    this->ki = ki;
-    this->kd = kd;
+PID::PID(double p, double i, double d) {
+    this->kp = p;
+    this->ki = i;
+    this->kd = d;
     prev_error = 0;
     integral = 0;
 }
 
-double PID::update(double error, double dt) {
-    integral += error * dt;
-    double derivative = (error - prev_error) / dt;
+double PID::update(double error) {
+    integral += error;
+    double derivative = (error - prev_error);
     prev_error = error;
     return kp * error + ki * integral + kd * derivative;
 }
