@@ -4,6 +4,8 @@
 // The update method takes an error as input and returns the output of the controller.
 
 #include "pid.hpp"
+#include <cstdint>
+#include <iostream>
 
 PID::PID(double p, double i, double d) {
     this->kp = p;
@@ -17,6 +19,7 @@ double PID::update(double error) {
     integral += error;
     double derivative = (error - prev_error);
     prev_error = error;
+    std::cout << "PID" << std::endl;
     return kp * error + ki * integral + kd * derivative;
 }
 

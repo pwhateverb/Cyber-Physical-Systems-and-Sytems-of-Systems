@@ -288,8 +288,14 @@ int32_t main(int32_t argc, char **argv)
 
                 // Calculate the angle
                 AngleCalculator angleCalc;
-                double angle = angleCalc.calculateAngle(coneInfo[0], coneInfo[1], referencePointX, referencePointY, pid);
-
+                double angle;
+                if (coneInfo.size() < 2) {
+                    angle = 0;
+                    
+                } else {
+                    angle = angleCalc.calculateAngle(coneInfo[0], coneInfo[1], referencePointX, referencePointY, pid);
+                }
+                
                 if (printInfo) {
                     /*
                     for (const auto &cone : coneInfo)
