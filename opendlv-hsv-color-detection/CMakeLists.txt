@@ -15,7 +15,7 @@
 
 cmake_minimum_required(VERSION 3.2)
 
-project(opendlv-video-hsv-inspector)
+project(steering)
 
 ################################################################################
 # Defining the relevant version of libcluon.
@@ -95,6 +95,7 @@ set(LIBRARIES ${LIBRARIES} ${OpenCV_LIBS})
 # Create executable.
 add_executable(${PROJECT_NAME} 
                 ${CMAKE_CURRENT_SOURCE_DIR}/src/${PROJECT_NAME}.cpp 
+                ${CMAKE_CURRENT_SOURCE_DIR}/src/cone-detection.cpp
                 ${CMAKE_CURRENT_SOURCE_DIR}/src/cte-calculator.cpp
                 ${CMAKE_CURRENT_SOURCE_DIR}/src/pid.cpp
                 ${CMAKE_CURRENT_SOURCE_DIR}/src/angle-calculator.cpp)
