@@ -19,7 +19,7 @@ project(opendlv-video-hsv-inspector)
 
 ################################################################################
 # Defining the relevant version of libcluon.
-set(CLUON_COMPLETE cluon-complete-v0.0.114.hpp)
+set(CLUON_COMPLETE cluon-complete-v0.0.127.hpp)
 
 ################################################################################
 # Set the search path for .cmake files.

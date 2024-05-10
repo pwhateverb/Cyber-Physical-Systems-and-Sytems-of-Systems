@@ -28,6 +28,7 @@
 #include <algorithm>
 #include <memory>
 #include <mutex>
+#include <fstream>
 
 // Initialize global HSV thresholds for blue
 cv::Scalar minBlue = cv::Scalar(100, 100, 16);
@@ -42,6 +43,7 @@ bool showAllContours = false;
 bool printInfo = true;
 bool addLegend = true;
 bool calculateTimeTaken = true;
+bool plotGraph = false;
 
 using namespace cv;
 using namespace std;
@@ -105,6 +107,10 @@ int32_t main(int32_t argc, char **argv)
         const std::string NAME{commandlineArguments["name"]};
         const uint32_t WIDTH{static_cast<uint32_t>(std::stoi(commandlineArguments["width"]))};
         const uint32_t HEIGHT{static_cast<uint32_t>(std::stoi(commandlineArguments["height"]))};
+        if (commandlineArguments.count("plotGraph"))
+        {
+            plotGraph = true;
+        }
 
         PID pid(1.0, 1.0, 1.0);
 
@@ -170,6 +176,7 @@ int32_t main(int32_t argc, char **argv)
                     // lock/unlock.
                     img = cv::cvarrToMat(iplimage);
                 }
+                int64_t sampleTimeStamp = cluon::time::toMicroseconds(sharedMemory->getTimeStamp().second);
                 sharedMemory->unlock();
 
                 //initialize HSV image
@@ -288,12 +295,12 @@ int32_t main(int32_t argc, char **argv)
 
                 // Calculate the angle
                 AngleCalculator angleCalc;
-                double angle;
+                double steeringWheelAngle;
                 if (coneInfo.size() < 2) {
-                    angle = 0;
+                    steeringWheelAngle = 0;
                     
                 } else {
-                    angle = angleCalc.calculateAngle(coneInfo[0], coneInfo[1], referencePointX, referencePointY, pid);
+                    steeringWheelAngle = angleCalc.calculateAngle(coneInfo[0], coneInfo[1], referencePointX, referencePointY, pid);
                 }
                 
                 if (printInfo) {
@@ -303,7 +310,8 @@ int32_t main(int32_t argc, char **argv)
                         cout << "Centroid: " << cone.centroid << " Distance: " << cone.distance << " Color: " << cone.isBlue << endl;
                     }
                     */
-                    cout << "Angle: " << angle << endl;
+                    //std::cout << "group_05;" << sampleTimeStamp << ";" << steeringWheelAngle << std::endl;
+                    cout << sampleTimeStamp << ", " << steeringWheelAngle << endl;
                 }
 
                 //open a window to show all contours if the flag is set
@@ -338,9 +346,18 @@ int32_t main(int32_t argc, char **argv)
                     cv::putText(img, ss.str(), Point(img.cols - 200 - margin, margin), FONT_HERSHEY_SIMPLEX, 0.5, Scalar(0, 0, 0), 1);
 
                     // Print processing time to console
-                    if (printInfo) {
+                    /*if (printInfo) {
                         cout << ss.str() << endl;
-                    }
+                    }*/
+                }
+
+                if (plotGraph)
+                {
+                    // Add the data to the csv file (create if it doesn't exist)
+                    ofstream csvFile;
+                    csvFile.open("data.csv", ios::app);
+                    csvFile << sampleTimeStamp << ", " << steeringWheelAngle << ", "  << endl;
+                    csvFile.close();
                 }
 
                 //open the windows
