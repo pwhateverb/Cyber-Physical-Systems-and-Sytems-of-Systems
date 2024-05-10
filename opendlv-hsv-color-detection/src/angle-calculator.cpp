@@ -4,16 +4,19 @@
 #include "cte-calculator.hpp"
 #include <iostream>
 #include <cstdint>
+#include <cmath>
 
 double AngleCalculator::calculateAngle(const ConeData &cone1, const ConeData &cone2, double carX, double carY, PID &pid) {
     if (cone1.isBlue == cone2.isBlue) {
-        std::cout << "Same color" << std::endl;
-        return 0; // TODO: add calculation for two cones of the same color
+        double slope = (cone2.centroid.y - cone1.centroid.y) / (cone2.centroid.x - cone1.centroid.x);
+        double angle = atan(slope);
+        double angleDegrees = angle * 180 / M_PI;
+        double finalAngle = angleDegrees * (0.3 / 90);
+        return finalAngle;
     } else {
-        std::cout << "Different color" << std::endl;
-        CTECalculator cteCalculator;
-        double cte = cteCalculator.calculateCTE(cone1.centroid.x, cone1.centroid.y, cone2.centroid.x, cone2.centroid.y, carX, carY);
-        std::cout << "CTE: " << cte << std::endl;
-        return pid.update(cte);
+        //CTECalculator cteCalculator;
+        //double cte = cteCalculator.calculateCTE(cone1.centroid.x, cone1.centroid.y, cone2.centroid.x, cone2.centroid.y, carX, carY);
+        //return pid.update(cte);
+        return 0;
     }
 }

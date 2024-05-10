@@ -19,7 +19,6 @@ double PID::update(double error) {
     integral += error;
     double derivative = (error - prev_error);
     prev_error = error;
-    std::cout << "PID" << std::endl;
     return kp * error + ki * integral + kd * derivative;
 }
 

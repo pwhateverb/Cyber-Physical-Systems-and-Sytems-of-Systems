@@ -26,25 +26,15 @@ RUN apt-get update -y && \
         ca-certificates \
         cmake \
         build-essential \
-        libopencv-dev \
-        python3 \
-        python3-matplotlib \
-        python3-numpy \
-        python3-dev
+        libopencv-dev
 
 ADD . /opt/sources
 WORKDIR /opt/sources
-
-RUN INCLUDE_PATH=$(python3-config --includes) && \
-    LIBRARY_PATH=$(python3-config --libs) && \
-    g++ $INCLUDE_PATH -o plotter.out src/plotter.cpp $LIBRARY_PATH
 
 RUN mkdir build && \
     cd build && \
     cmake -D CMAKE_BUILD_TYPE=Release -D CMAKE_INSTALL_PREFIX=/usr .. && \
     make && make install
-
-RUN ./plotter.out
 
 ENTRYPOINT ["/usr/bin/opendlv-video-hsv-inspector"]
 

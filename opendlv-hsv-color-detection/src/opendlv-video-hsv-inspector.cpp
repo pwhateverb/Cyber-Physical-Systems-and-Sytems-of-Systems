@@ -23,6 +23,8 @@
 #include <opencv2/highgui/highgui.hpp>
 #include <opencv2/imgproc/imgproc.hpp>
 
+#include "opendlv-standard-message-set.hpp"
+
 #include <cstdint>
 #include <iostream>
 #include <algorithm>
@@ -133,6 +135,19 @@ int32_t main(int32_t argc, char **argv)
                 iplimage->imageDataOrigin = iplimage->imageData;
             }
             sharedMemory->unlock();
+
+            cluon::OD4Session od4{static_cast<uint16_t>(std::stoi(commandlineArguments["cid"]))};
+
+            opendlv::proxy::GroundSteeringRequest gsr;
+            std::mutex gsrMutex;
+            auto onGroundSteeringRequest = [&gsr, &gsrMutex](cluon::data::Envelope &&env){
+                // The envelope data structure provide further details, such as sampleTimePoint as shown in this test case:
+                // https://github.com/chrberger/libcluon/blob/master/libcluon/testsuites/TestEnvelopeConverter.cpp#L31-L40
+                std::lock_guard<std::mutex> lck(gsrMutex);
+                gsr = cluon::extractMessage<opendlv::proxy::GroundSteeringRequest>(std::move(env));
+            };
+
+            od4.dataTrigger(opendlv::proxy::GroundSteeringRequest::ID(), onGroundSteeringRequest);
 
             // cv::namedWindow("Inspector", CV_WINDOW_AUTOSIZE);
             // int minH{0};
@@ -304,14 +319,7 @@ int32_t main(int32_t argc, char **argv)
                 }
                 
                 if (printInfo) {
-                    /*
-                    for (const auto &cone : coneInfo)
-                    {
-                        cout << "Centroid: " << cone.centroid << " Distance: " << cone.distance << " Color: " << cone.isBlue << endl;
-                    }
-                    */
-                    //std::cout << "group_05;" << sampleTimeStamp << ";" << steeringWheelAngle << std::endl;
-                    cout << sampleTimeStamp << ", " << steeringWheelAngle << endl;
+                    cout << sampleTimeStamp << ", " << steeringWheelAngle << ", " << gsr.groundSteering() << endl;
                 }
 
                 //open a window to show all contours if the flag is set
