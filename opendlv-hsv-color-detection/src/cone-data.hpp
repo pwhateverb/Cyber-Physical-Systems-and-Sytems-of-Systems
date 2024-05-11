@@ -8,7 +8,6 @@
 struct ConeData
 {
     cv::Point2f centroid;
-    bool isBlue;
     double distance; // Distance from camera
 };
 

@@ -87,7 +87,7 @@ void drawSizeLegend(cv::Mat &img, double minArea, double maxArea)
     putText(img, "minArea & maxArea", textCenter, cv::FONT_HERSHEY_SIMPLEX, 0.5, cv::Scalar(0, 0, 0), 1);
 }
 
-void processCones(const cv::Mat &mask, cv::Mat &img, std::vector<ConeData> &coneInfo, double minArea, double maxArea)
+void processCones(const cv::Mat &mask, cv::Mat &img, std::vector<ConeData> &coneInfo, double minArea, double maxArea, bool isBlue)
 {
 
     cv::Mat processedMask = mask.clone();
@@ -129,7 +129,6 @@ void processCones(const cv::Mat &mask, cv::Mat &img, std::vector<ConeData> &cone
             cv::Mat roi = processedMask(rect);
             cv::Scalar color = cv::mean(roi);
             double avgHue = color[0];
-            bool isBlue = avgHue < 130 && avgHue > 90;
 
             cv::Scalar rectColor = isBlue ? cv::Scalar(0, 0, 255) : cv::Scalar(0, 255, 0);
             cv::rectangle(img, rect.tl(), rect.br(), rectColor, 3);
@@ -138,7 +137,7 @@ void processCones(const cv::Mat &mask, cv::Mat &img, std::vector<ConeData> &cone
             int referencePointY = (img.rows / 4) * 3;
 
             double distance = std::sqrt(std::pow(centroid.x - referencePointX, 2) + std::pow(centroid.y - referencePointY, 2));
-            coneInfo.push_back(ConeData{centroid, isBlue, distance});
+            coneInfo.push_back(ConeData{centroid, distance});
         }
 
         if (showAllContours)
@@ -149,7 +148,7 @@ void processCones(const cv::Mat &mask, cv::Mat &img, std::vector<ConeData> &cone
     }
 }
 
-void ConeDetection::detectCones(cv::Mat &img, std::vector<ConeData> &coneInfo, double minArea, double maxArea)
+void ConeDetection::detectCones(cv::Mat &img, std::vector<ConeData> &blueConeInfo, std::vector<ConeData> &yellowConeInfo, double minArea, double maxArea)
 {
     // initialize HSV image
     cv::Mat imgHSV;
@@ -164,39 +163,23 @@ void ConeDetection::detectCones(cv::Mat &img, std::vector<ConeData> &coneInfo, d
     cv::inRange(imgHSV, minBlue, maxBlue, maskBlue);
     cv::inRange(imgHSV, minYellow, maxYellow, maskYellow);
 
-    // combine the masks
-    cv::Mat imgColorSpace = maskBlue | maskYellow;
-
     // Setting the top half of the image to black
-    int halfHeight = imgColorSpace.rows / 2;
-    cv::Mat topHalf = imgColorSpace(cv::Rect(0, 0, imgColorSpace.cols, halfHeight));
-    topHalf.setTo(cv::Scalar(0)); // Set all values in the top half to 0 (black)
+    int halfHeight = img.rows / 2;
+    cv::Mat topHalfBlue = maskBlue(cv::Rect(0, 0, maskBlue.cols, halfHeight));
+    topHalfBlue.setTo(cv::Scalar(0)); // Set all values in the top half to 0 (black)
+    cv::Mat topHalfYellow = maskYellow(cv::Rect(0, 0, maskYellow.cols, halfHeight));
+    topHalfYellow.setTo(cv::Scalar(0)); // Set all values in the top half to 0 (black)
 
     // Setting the bottom of the image (where the car is) to black.
     //(TODO: This is a good enough solution, to make it better, create a mask which traces the car in the frame and ignores any contours in that area.)
-    int car = imgColorSpace.rows / 5;
-    cv::Mat carH = imgColorSpace(cv::Rect(0, imgColorSpace.rows - car, imgColorSpace.cols, car));
-    carH.setTo(cv::Scalar(0));
+    int car = img.rows / 5;
+    cv::Mat carHBlue = maskBlue(cv::Rect(0, maskBlue.rows - car, maskBlue.cols, car));
+    carHBlue.setTo(cv::Scalar(0));
+    cv::Mat carHYellow = maskYellow(cv::Rect(0, maskYellow.rows - car, maskYellow.cols, car));
+    carHYellow.setTo(cv::Scalar(0));
 
-    // Morphological operations
-    cv::Mat kernel5 = cv::getStructuringElement(cv::MORPH_ELLIPSE, cv::Size(5, 5));
-    cv::Mat kernel7 = cv::getStructuringElement(cv::MORPH_ELLIPSE, cv::Size(7, 7));
-    cv::Mat kernel8 = cv::getStructuringElement(cv::MORPH_ELLIPSE, cv::Size(8, 8));
-
-    // remove noise
-    cv::dilate(imgColorSpace, imgColorSpace, kernel8);
-    cv::erode(imgColorSpace, imgColorSpace, kernel8);
-
-    // remove noise differently
-    cv::erode(imgColorSpace, imgColorSpace, kernel5);
-    cv::dilate(imgColorSpace, imgColorSpace, kernel7);
-
-    std::vector<std::vector<cv::Point>> contours;
-    std::vector<cv::Vec4i> hierarchy;
-    cv::findContours(imgColorSpace, contours, hierarchy, cv::RETR_TREE, cv::CHAIN_APPROX_TC89_L1);
-
-    processCones(maskBlue, img, coneInfo, minArea, maxArea);
-    processCones(maskYellow, img, coneInfo, minArea, maxArea);
+    processCones(maskBlue, img, blueConeInfo, minArea, maxArea, true);
+    processCones(maskYellow, img, yellowConeInfo, minArea, maxArea, false);
 
     if (showAllContours)
     {
@@ -204,7 +187,8 @@ void ConeDetection::detectCones(cv::Mat &img, std::vector<ConeData> &coneInfo, d
     }
 
     // sort the cones by distance
-    sort(coneInfo.begin(), coneInfo.end(), compareDistance);
+    sort(blueConeInfo.begin(), blueConeInfo.end(), compareDistance);
+    sort(yellowConeInfo.begin(), yellowConeInfo.end(), compareDistance);
 
     // add legend to the image
     if (addLegend)
@@ -212,5 +196,6 @@ void ConeDetection::detectCones(cv::Mat &img, std::vector<ConeData> &coneInfo, d
         drawSizeLegend(img, minArea, maxArea);
     }
 
-    cv::imshow("Color-Space Image", imgColorSpace);
+    cv::imshow("Color-Space Image Blue", maskBlue);
+    cv::imshow("Color-Space Image Yellow", maskYellow);
 }

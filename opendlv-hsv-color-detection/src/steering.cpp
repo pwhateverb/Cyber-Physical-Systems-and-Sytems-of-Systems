@@ -113,13 +113,14 @@ int32_t main(int32_t argc, char **argv)
                 sharedMemory->unlock();
 
                 // initialize vector to store cone information
-                vector<ConeData> coneInfo;
+                vector<ConeData> blueConeInfo;
+                vector<ConeData> yellowConeInfo;
                 double minArea = 100;
                 double maxArea = 1000;
 
                 // Detect cones in the image
                 ConeDetection coneDetection;
-                coneDetection.detectCones(img, coneInfo, minArea, maxArea);
+                coneDetection.detectCones(img, blueConeInfo, yellowConeInfo, minArea, maxArea);
 
                 int referencePointX = img.cols / 2;
                 int referencePointY = (img.rows / 4) * 3;
@@ -127,18 +128,20 @@ int32_t main(int32_t argc, char **argv)
                 // Calculate the angle
                 AngleCalculator angleCalc;
                 double steeringWheelAngle;
-                if (coneInfo.size() < 2)
-                {
-                    steeringWheelAngle = 0;
-                }
-                else
-                {
-                    steeringWheelAngle = angleCalc.calculateAngle(coneInfo[0], coneInfo[1], referencePointX, referencePointY, pid);
-                }
+                steeringWheelAngle = angleCalc.calculateAngle(blueConeInfo, yellowConeInfo, referencePointX, referencePointY, pid);
 
                 if (printInfo)
                 {
-                    cout << sampleTimeStamp << ", " << steeringWheelAngle << ", " << gsr.groundSteering() << endl;
+                    // cout << sampleTimeStamp << ", " << steeringWheelAngle << ", " << gsr.groundSteering() << endl;
+                    for (int i = 0; i < blueConeInfo.size(); i++)
+                    {
+                        cout << blueConeInfo[i].centroid.x << ", " << blueConeInfo[i].centroid.y << ", " << "blue" << endl;
+                    }
+                    for (int i = 0; i < yellowConeInfo.size(); i++)
+                    {
+                        cout << yellowConeInfo[i].centroid.x << ", " << yellowConeInfo[i].centroid.y << ", " << "yellow" << endl;
+                    }
+                    cout << "---------" << endl;
                 }
 
                 if (calculateTimeTaken)

@@ -5,10 +5,12 @@
 
 #include "cone-data.hpp"
 #include "pid.hpp"
+#include <cstdint>
 
-class AngleCalculator {
-    public:
-        double calculateAngle(const ConeData &cone1, const ConeData &cone2, double carX, double carY, PID &pid);
+class AngleCalculator
+{
+public:
+    double calculateAngle(std::vector<ConeData> &blueConeInfo, std::vector<ConeData> &yellowConeInfo, double carX, double carY, PID &pid);
 };
 
 #endif

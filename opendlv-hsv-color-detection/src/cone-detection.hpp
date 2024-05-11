@@ -14,6 +14,6 @@ using namespace std;
 class ConeDetection
 {
 public:
-    void detectCones(cv::Mat &img, std::vector<ConeData> &coneInfo, double minArea, double maxArea);
+    void detectCones(cv::Mat &img, std::vector<ConeData> &blueConeInfo, std::vector<ConeData> &yellowConeInfo, double minArea, double maxArea);
 };
 #endif
