@@ -91,16 +91,6 @@ void processCones(const cv::Mat &mask, cv::Mat &img, std::vector<ConeData> &cone
 {
 
     cv::Mat processedMask = mask.clone();
-    // Setting the top half of the image to black
-    int halfHeight = processedMask.rows / 2;
-    cv::Mat topHalf = processedMask(cv::Rect(0, 0, processedMask.cols, halfHeight));
-    topHalf.setTo(cv::Scalar(0)); // Set all values in the top half to 0 (black)
-
-    // Setting the bottom of the image (where the car is) to black.
-    //(TODO: This is a good enough solution, to make it better, create a mask which traces the car in the frame and ignores any contours in that area.)
-    int car = processedMask.rows / 5;
-    cv::Mat carH = processedMask(cv::Rect(0, processedMask.rows - car, processedMask.cols, car));
-    carH.setTo(cv::Scalar(0));
 
     // Morphological operations
     cv::Mat kernel5 = cv::getStructuringElement(cv::MORPH_ELLIPSE, cv::Size(5, 5));
@@ -118,10 +108,8 @@ void processCones(const cv::Mat &mask, cv::Mat &img, std::vector<ConeData> &cone
     for (size_t i = 0; i < contours.size(); ++i)
     {
         double area = cv::contourArea(contours[i]);
-        std::vector<cv::Point> approx;
-        cv::approxPolyDP(contours[i], approx, cv::arcLength(contours[i], true) * 0.1, true);
 
-        if (area > minArea && area < maxArea && hierarchy[i][3] == -1 && approx.size() == 3)
+        if (area > minArea && area < maxArea && hierarchy[i][3] == -1)
         {
             cv::Rect rect = cv::boundingRect(contours[i]);
             cv::Moments M = cv::moments(contours[i]);
