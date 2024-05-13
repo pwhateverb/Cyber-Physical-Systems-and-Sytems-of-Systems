@@ -52,7 +52,7 @@ int32_t main(int32_t argc, char **argv)
         const uint32_t WIDTH{static_cast<uint32_t>(std::stoi(commandlineArguments["width"]))};
         const uint32_t HEIGHT{static_cast<uint32_t>(std::stoi(commandlineArguments["height"]))};
 
-        PID pid(0.00161424, 0, 0);
+        PID pid(0.01, 0, 0);
 
         // Attach to the shared memory.
         std::unique_ptr<cluon::SharedMemory> sharedMemory{new cluon::SharedMemory{NAME}};
@@ -86,7 +86,18 @@ int32_t main(int32_t argc, char **argv)
                 gsr = cluon::extractMessage<opendlv::proxy::GroundSteeringRequest>(std::move(env));
             };
 
+            opendlv::proxy::AngularVelocityReading avr;
+            std::mutex avrMutex;
+            auto onAngularVelocityReading = [&avr, &avrMutex](cluon::data::Envelope &&env)
+            {
+                // The envelope data structure provide further details, such as sampleTimePoint as shown in this test case:
+                // https://github.com/chrberger/libcluon/blob/master/libcluon/testsuites/TestEnvelopeConverter.cpp#L31-L40
+                std::lock_guard<std::mutex> lck(avrMutex);
+                avr = cluon::extractMessage<opendlv::proxy::AngularVelocityReading>(std::move(env));
+            };
+
             od4.dataTrigger(opendlv::proxy::GroundSteeringRequest::ID(), onGroundSteeringRequest);
+            od4.dataTrigger(opendlv::proxy::AngularVelocityReading::ID(), onAngularVelocityReading);
 
             // Declare variables for time measurement and frame processing
             int frameCount = 0;
@@ -94,7 +105,7 @@ int32_t main(int32_t argc, char **argv)
             double averageTime = 0.0;
 
             // Endless loop; end the program by pressing Ctrl-C.
-            while (cv::waitKey(10))
+            while (od4.isRunning() && cv::waitKey(10))
             {
                 cv::Mat img;
 
@@ -120,8 +131,8 @@ int32_t main(int32_t argc, char **argv)
                 // initialize vector to store cone information
                 vector<ConeData> blueConeInfo;
                 vector<ConeData> yellowConeInfo;
-                double minArea = 100;
-                double maxArea = 1000;
+                double minArea = 50;
+                double maxArea = 2000;
 
                 // Detect cones in the image
                 ConeDetection coneDetection;
@@ -132,43 +143,37 @@ int32_t main(int32_t argc, char **argv)
 
                 // Calculate the angle
                 AngleCalculator angleCalc;
+                pair<double, char> p = angleCalc.calculateAngle(blueConeInfo, yellowConeInfo, referencePointX, referencePointY, pid);
+                double deviationAngle;
+                deviationAngle = p.first;
                 double steeringWheelAngle;
-                steeringWheelAngle = angleCalc.calculateAngle(blueConeInfo, yellowConeInfo, referencePointX, referencePointY, pid);
+                steeringWheelAngle = deviationAngle + avr.angularVelocityZ() * 0.0035;
 
                 if (printInfo)
                 {
-                    if (gsr.groundSteering() != 0 && steeringWheelAngle != 0)
+                    if (gsr.groundSteering() >= 0 && gsr.groundSteering() <= 0)
+                    {
+                    }
+                    else
                     {
                         frames = frames + 1.0;
-                        if (std::abs(steeringWheelAngle) < std::abs(gsr.groundSteering() * 1.25) && std::abs(steeringWheelAngle) > std::abs(gsr.groundSteering() * 0.75))
+                        double difference = std::abs((steeringWheelAngle - gsr.groundSteering()) / gsr.groundSteering()) * 100;
+
+                        if (difference <= 25.0 && difference >= -25.0)
                         {
                             accuracy = accuracy + 1.0;
+                            cout << "Accuracy: " << accuracy << "/" << frames << " = " << (accuracy / frames) * 100 << "%" << endl;
+                        }
+                        else
+                        {
+                            cout << p.second << endl;
+                            // cout << steeringWheelAngle << ", " << gsr.groundSteering() << endl;
                         }
                         e = e + std::abs(steeringWheelAngle - gsr.groundSteering());
                         // cout << sampleTimeStamp << ", " << steeringWheelAngle << ", " << gsr.groundSteering() << endl;
-                        // cout << "Steering wheel angle: " << steeringWheelAngle << endl;
-                        // cout << "Angle range" << gsr.groundSteering() * 1.25 << ", " << gsr.groundSteering() * 0.75 << endl;
-                        // cout << steeringWheelAngle - gsr.groundSteering() << endl;
-                        // constant += std::abs(gsr.groundSteering() / steeringWheelAngle);
-                        // cout << "C: " << constant / frames << endl;
-                        // cout << "Error: " << (e / frames) << endl;
-                        cout << "Accuracy: " << accuracy << "/" << frames << " = " << (accuracy / frames) * 100 << "%" << endl;
+                        cout << "Steering wheel angle: " << steeringWheelAngle << endl;
+                        cout << "Angle range" << gsr.groundSteering() * 1.25 << ", " << gsr.groundSteering() * 0.75 << endl;
                     }
-                    /*
-                    int blue = 0;
-                    int yellow = 0;
-                    for (int i = 0; i < blueConeInfo.size(); i++)
-                    {
-                        blue = 1;
-                        cout << blueConeInfo[i].centroid.x << ", " << blueConeInfo[i].centroid.y << ", " << "blue" << endl;
-                    }
-                    for (int i = 0; i < yellowConeInfo.size(); i++)
-                    {
-                        yellow = 1;
-                        cout << yellowConeInfo[i].centroid.x << ", " << yellowConeInfo[i].centroid.y << ", " << "yellow" << endl;
-                    }
-                    cout << "---------" << (blue > 0 && yellow > 0) << "----------" << endl;
-                    */
                 }
 
                 if (calculateTimeTaken)

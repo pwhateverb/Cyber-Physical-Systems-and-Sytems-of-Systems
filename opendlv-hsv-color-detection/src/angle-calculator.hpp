@@ -10,7 +10,7 @@
 class AngleCalculator
 {
 public:
-    double calculateAngle(std::vector<ConeData> &blueConeInfo, std::vector<ConeData> &yellowConeInfo, double carX, double carY, PID &pid);
+    std::pair<double, char> calculateAngle(std::vector<ConeData> &blueConeInfo, std::vector<ConeData> &yellowConeInfo, double carX, double carY, PID &pid);
 };
 
 #endif
