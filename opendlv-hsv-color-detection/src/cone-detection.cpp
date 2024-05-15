@@ -45,18 +45,18 @@ bool addLegend = true;
 using namespace cv;
 using namespace std;
 
-bool compareDistance(const ConeData &cone1, const ConeData &cone2)
+bool ConeDetection::compareDistance(const ConeData &cone1, const ConeData &cone2)
 {
     return cone1.distance < cone2.distance;
 }
 
 // Function to calculate the radius from the area of a circle
-int radiusFromArea(double area)
+int ConeDetection::radiusFromArea(double area)
 {
     return static_cast<int>(std::sqrt(area / CV_PI));
 }
 
-void drawSizeLegend(cv::Mat &img, double minArea, double maxArea)
+void ConeDetection::drawSizeLegend(cv::Mat &img, double minArea, double maxArea)
 {
 
     // Calculate the radii from the areas
@@ -87,7 +87,7 @@ void drawSizeLegend(cv::Mat &img, double minArea, double maxArea)
     putText(img, "minArea & maxArea", textCenter, cv::FONT_HERSHEY_SIMPLEX, 0.5, cv::Scalar(0, 0, 0), 1);
 }
 
-void processCones(const cv::Mat &mask, cv::Mat &img, std::vector<ConeData> &coneInfo, double minArea, double maxArea, bool isBlue)
+void ConeDetection::processCones(const cv::Mat &mask, cv::Mat &img, std::vector<ConeData> &coneInfo, double minArea, double maxArea, bool isBlue)
 {
 
     cv::Mat processedMask = mask.clone();
@@ -115,8 +115,6 @@ void processCones(const cv::Mat &mask, cv::Mat &img, std::vector<ConeData> &cone
             cv::Moments M = cv::moments(contours[i]);
             cv::Point2f centroid(static_cast<float>(M.m10 / M.m00), static_cast<float>(M.m01 / M.m00));
             cv::Mat roi = processedMask(rect);
-            cv::Scalar color = cv::mean(roi);
-            double avgHue = color[0];
 
             cv::Scalar rectColor = isBlue ? cv::Scalar(0, 0, 255) : cv::Scalar(0, 255, 0);
             cv::rectangle(img, rect.tl(), rect.br(), rectColor, 3);
@@ -175,8 +173,10 @@ void ConeDetection::detectCones(cv::Mat &img, std::vector<ConeData> &blueConeInf
     }
 
     // sort the cones by distance
-    sort(blueConeInfo.begin(), blueConeInfo.end(), compareDistance);
-    sort(yellowConeInfo.begin(), yellowConeInfo.end(), compareDistance);
+    sort(blueConeInfo.begin(), blueConeInfo.end(), [this](const ConeData &cone1, const ConeData &cone2)
+         { return this->compareDistance(cone1, cone2); });
+    sort(yellowConeInfo.begin(), yellowConeInfo.end(), [this](const ConeData &cone1, const ConeData &cone2)
+         { return this->compareDistance(cone1, cone2); });
 
     // add legend to the image
     if (addLegend)

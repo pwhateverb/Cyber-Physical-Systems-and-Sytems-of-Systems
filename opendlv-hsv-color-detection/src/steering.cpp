@@ -15,7 +15,6 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-#include "pid.hpp"
 #include "angle-calculator.hpp"
 #include "opendlv-standard-message-set.hpp"
 #include "cluon-complete.hpp"
@@ -51,8 +50,6 @@ int32_t main(int32_t argc, char **argv)
         const std::string NAME{commandlineArguments["name"]};
         const uint32_t WIDTH{static_cast<uint32_t>(std::stoi(commandlineArguments["width"]))};
         const uint32_t HEIGHT{static_cast<uint32_t>(std::stoi(commandlineArguments["height"]))};
-
-        PID pid(0.01, 0, 0);
 
         // Attach to the shared memory.
         std::unique_ptr<cluon::SharedMemory> sharedMemory{new cluon::SharedMemory{NAME}};
@@ -96,8 +93,19 @@ int32_t main(int32_t argc, char **argv)
                 avr = cluon::extractMessage<opendlv::proxy::AngularVelocityReading>(std::move(env));
             };
 
+            opendlv::proxy::AccelerationReading ar;
+            std::mutex arMutex;
+            auto onAccelerationReading = [&ar, &arMutex](cluon::data::Envelope &&env)
+            {
+                // The envelope data structure provide further details, such as sampleTimePoint as shown in this test case:
+                // https://github.com/chrberger/libcluon/blob/master/libcluon/testsuites/TestEnvelopeConverter.cpp#L31-L40
+                std::lock_guard<std::mutex> lck(arMutex);
+                ar = cluon::extractMessage<opendlv::proxy::AccelerationReading>(std::move(env));
+            };
+
             od4.dataTrigger(opendlv::proxy::GroundSteeringRequest::ID(), onGroundSteeringRequest);
             od4.dataTrigger(opendlv::proxy::AngularVelocityReading::ID(), onAngularVelocityReading);
+            od4.dataTrigger(opendlv::proxy::AccelerationReading::ID(), onAccelerationReading);
 
             // Declare variables for time measurement and frame processing
             int frameCount = 0;
@@ -143,11 +151,24 @@ int32_t main(int32_t argc, char **argv)
 
                 // Calculate the angle
                 AngleCalculator angleCalc;
-                pair<double, char> p = angleCalc.calculateAngle(blueConeInfo, yellowConeInfo, referencePointX, referencePointY, pid);
+                pair<double, char> p = angleCalc.calculateAngle(blueConeInfo, yellowConeInfo, referencePointX, referencePointY);
                 double deviationAngle;
                 deviationAngle = p.first;
                 double steeringWheelAngle;
-                steeringWheelAngle = deviationAngle + avr.angularVelocityZ() * 0.0035;
+                steeringWheelAngle = deviationAngle * 0.0003 + avr.angularVelocityZ() * 0.003;
+
+                if (steeringWheelAngle > 0.3)
+                {
+                    steeringWheelAngle = 0.24;
+                }
+                else if (steeringWheelAngle < -0.3)
+                {
+                    steeringWheelAngle = -0.24;
+                }
+                else if (steeringWheelAngle > 0.04 && steeringWheelAngle < 0.12)
+                {
+                    steeringWheelAngle = 0.075;
+                }
 
                 if (printInfo)
                 {
@@ -162,17 +183,8 @@ int32_t main(int32_t argc, char **argv)
                         if (difference <= 25.0 && difference >= -25.0)
                         {
                             accuracy = accuracy + 1.0;
-                            cout << "Accuracy: " << accuracy << "/" << frames << " = " << (accuracy / frames) * 100 << "%" << endl;
                         }
-                        else
-                        {
-                            cout << p.second << endl;
-                            // cout << steeringWheelAngle << ", " << gsr.groundSteering() << endl;
-                        }
-                        e = e + std::abs(steeringWheelAngle - gsr.groundSteering());
-                        // cout << sampleTimeStamp << ", " << steeringWheelAngle << ", " << gsr.groundSteering() << endl;
-                        cout << "Steering wheel angle: " << steeringWheelAngle << endl;
-                        cout << "Angle range" << gsr.groundSteering() * 1.25 << ", " << gsr.groundSteering() * 0.75 << endl;
+                        cout << "Accuracy: " << accuracy << "/" << frames << " = " << (accuracy / frames) * 100 << "%" << endl;
                     }
                 }
 
