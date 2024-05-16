@@ -41,7 +41,10 @@ build-and-test:
   except:
     - tags
   script:
-    - docker build -f angle-prediction/Dockerfile.amd64 . --output . --target copy
+    - docker build -f angle-prediction/Dockerfile.amd64 . 
+
+#  This section describes what shall be done to deploy artefacts from the project.
+#    - docker build -f angle-prediction/Dockerfile.amd64 . --output . --target copy-
 #  artifacts:
 #    name: ${CI_JOB_NAME}-${CI_COMMIT_REF_NAME}-${CI_COMMIT_SHA}
 #    expire_in: 20 days
