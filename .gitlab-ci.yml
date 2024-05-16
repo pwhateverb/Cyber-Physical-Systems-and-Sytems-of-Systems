@@ -42,14 +42,14 @@ build-and-test:
     - tags
   script:
     - docker build -f angle-prediction/Dockerfile.amd64 . --output . --target copy
-  artifacts:
-    name: ${CI_JOB_NAME}-${CI_COMMIT_REF_NAME}-${CI_COMMIT_SHA}
-    expire_in: 20 days
-    reports:
-      coverage_report:
-        coverage_format: cobertura
-        path: coverage.xml
-  coverage: '/.*lines:\s+(\d+.\d\%)/'
+#  artifacts:
+#    name: ${CI_JOB_NAME}-${CI_COMMIT_REF_NAME}-${CI_COMMIT_SHA}
+#    expire_in: 20 days
+#    reports:
+#      coverage_report:
+#        coverage_format: cobertura
+#        path: coverage.xml
+#  coverage: '/.*lines:\s+(\d+.\d\%)/'
 
 # This section describes what shall be done to deploy artefacts from the project.
 release:
@@ -62,7 +62,7 @@ release:
     DOCKER_DRIVER: overlay2
     DOCKER_CLI_EXPERIMENTAL: enabled
     BUILDX_URL: https://github.com/docker/buildx/releases/download/v0.7.1/buildx-v0.7.1.linux-amd64
-    BUILDX_BUILDER: yeehaw
+    BUILDX_BUILDER: group5builder
     BUILDX_PLATFORM: linux/amd64,linux/arm/v7
   dependencies:
     - build-and-test
