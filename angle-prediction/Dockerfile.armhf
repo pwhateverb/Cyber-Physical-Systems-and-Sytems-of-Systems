@@ -29,7 +29,7 @@ RUN echo http://dl-4.alpinelinux.org/alpine/v3.8/main > /etc/apk/repositories &&
         opencv-dev \
         make
 
-ADD ./src /opt/sources
+ADD ./angle-prediction /opt/sources
 WORKDIR /opt/sources
 
 RUN mkdir build && \

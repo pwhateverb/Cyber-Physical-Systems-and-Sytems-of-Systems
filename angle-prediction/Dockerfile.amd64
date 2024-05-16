@@ -28,7 +28,7 @@ RUN apt-get update -y && \
         build-essential \
         libopencv-dev
 
-ADD ./src /opt/sources
+ADD ./angle-prediction /opt/sources
 WORKDIR /opt/sources
 
 RUN mkdir build && \
