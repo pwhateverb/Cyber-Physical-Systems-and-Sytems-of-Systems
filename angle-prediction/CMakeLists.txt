@@ -29,6 +29,10 @@ set(OPENDLV_STANDARD_MESSAGE_SET opendlv-standard-message-set-v0.9.6.odvd)
 set(CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}" ${CMAKE_MODULE_PATH})
 
 ################################################################################
+# Set the output directories.
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall --coverage -fprofile-arcs -ftest-coverage")
+
+################################################################################
 # This project requires C++14 or newer.
 set(CMAKE_CXX_STANDARD 14)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
