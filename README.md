@@ -16,7 +16,9 @@ For detecting the cones our algorithm is using HSV filtering followed by noise r
 <div style="margin-top: 20px;"></div>
 Steering wheel angle algorithm is composed of multiple steps contributing to the final result. Firstly, the desired angle is derived using trigonometry and cone coordinates from the previous step. Moreover, we are using Angular Velocity calculations to eliminate sharp turns in case the direction is not changing drastically. With the help of Linear Regression we could calculate the coefficients and later fine-tune them manually to achieve the best results.
 
-<img src="assets/demo.webp" alt="Demo" width="500" style="margin-top: 20px"/>
+<div>
+    <img src="assets/demo.webp" alt="Demo" width="500" style="margin-top: 20px"/>
+<div>
 
 ## 🛠️ Installation
 
