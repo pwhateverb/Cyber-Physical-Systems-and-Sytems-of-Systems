@@ -20,15 +20,14 @@
 #include "cluon-complete.hpp"
 #include "cone-detection.hpp"
 
-// Initalize global variables that change the execution of the program
-bool printInfo = true;
-bool calculateTimeTaken = true;
+// Set the flags to false by default
+bool printAccuracy = false;
+bool getPerformance = false;
 bool plotGraph = false;
 
+// Declare variables for the accuracy of the steering wheel angle
 double frames = 0;
 double accuracy = 0;
-double e = 0;
-double constant = 0;
 
 int32_t main(int32_t argc, char **argv)
 {
@@ -50,6 +49,17 @@ int32_t main(int32_t argc, char **argv)
         const std::string NAME{commandlineArguments["name"]};
         const uint32_t WIDTH{static_cast<uint32_t>(std::stoi(commandlineArguments["width"]))};
         const uint32_t HEIGHT{static_cast<uint32_t>(std::stoi(commandlineArguments["height"]))};
+
+        // Check if the user has set any flags for the program
+        if(commandlineArguments.count("printAccuracy")){
+            printAccuracy = true;
+        }
+        if(commandlineArguments.count("getPerformance")){
+            getPerformance = true;
+        }
+        if(commandlineArguments.count("plotGraph")){
+            plotGraph = true;
+        }
 
         // Attach to the shared memory.
         std::unique_ptr<cluon::SharedMemory> sharedMemory{new cluon::SharedMemory{NAME}};
@@ -93,19 +103,8 @@ int32_t main(int32_t argc, char **argv)
                 avr = cluon::extractMessage<opendlv::proxy::AngularVelocityReading>(std::move(env));
             };
 
-            opendlv::proxy::AccelerationReading ar;
-            std::mutex arMutex;
-            auto onAccelerationReading = [&ar, &arMutex](cluon::data::Envelope &&env)
-            {
-                // The envelope data structure provide further details, such as sampleTimePoint as shown in this test case:
-                // https://github.com/chrberger/libcluon/blob/master/libcluon/testsuites/TestEnvelopeConverter.cpp#L31-L40
-                std::lock_guard<std::mutex> lck(arMutex);
-                ar = cluon::extractMessage<opendlv::proxy::AccelerationReading>(std::move(env));
-            };
-
             od4.dataTrigger(opendlv::proxy::GroundSteeringRequest::ID(), onGroundSteeringRequest);
             od4.dataTrigger(opendlv::proxy::AngularVelocityReading::ID(), onAngularVelocityReading);
-            od4.dataTrigger(opendlv::proxy::AccelerationReading::ID(), onAccelerationReading);
 
             // Declare variables for time measurement and frame processing
             int frameCount = 0;
@@ -113,6 +112,7 @@ int32_t main(int32_t argc, char **argv)
             double averageTime = 0.0;
 
             // Endless loop; end the program by pressing Ctrl-C.
+            // Waits for 10 ms to allow the cone detection to be visible when running the program
             while (od4.isRunning() && cv::waitKey(10))
             {
                 cv::Mat img;
@@ -136,7 +136,7 @@ int32_t main(int32_t argc, char **argv)
                 int64_t sampleTimeStamp = cluon::time::toMicroseconds(sharedMemory->getTimeStamp().second);
                 sharedMemory->unlock();
 
-                // initialize vector to store cone information
+                // Initialize vector to store cone information
                 vector<ConeData> blueConeInfo;
                 vector<ConeData> yellowConeInfo;
                 double minArea = 50;
@@ -149,46 +149,44 @@ int32_t main(int32_t argc, char **argv)
                 int referencePointX = img.cols / 2;
                 int referencePointY = (img.rows / 4) * 3;
 
-                // Calculate the angle
+                // Calculate the angle of the deviation based on the detected cones
                 AngleCalculator angleCalc;
-                pair<double, char> p = angleCalc.calculateAngle(blueConeInfo, yellowConeInfo, referencePointX, referencePointY);
-                double deviationAngle;
-                deviationAngle = p.first;
-                double steeringWheelAngle;
-                steeringWheelAngle = deviationAngle * 0.0003 + avr.angularVelocityZ() * 0.003;
+                double steeringWheelAngle = angleCalc.calculateAngle(blueConeInfo, yellowConeInfo, referencePointX, referencePointY, avr.angularVelocityZ());
 
-                if (steeringWheelAngle > 0.3)
+                // Print the accuracy of the steering wheel angle
+                if (printAccuracy)
                 {
-                    steeringWheelAngle = 0.24;
-                }
-                else if (steeringWheelAngle < -0.3)
-                {
-                    steeringWheelAngle = -0.24;
-                }
-                else if (steeringWheelAngle > 0.04 && steeringWheelAngle < 0.12)
-                {
-                    steeringWheelAngle = 0.075;
-                }
+                    double gsrSteering = gsr.groundSteering();
 
-                if (printInfo)
-                {
-                    if (gsr.groundSteering() >= 0 && gsr.groundSteering() <= 0)
+                    // If the ground steering is 0, don't count it as a frame
+                    if (gsrSteering >= 0 && gsrSteering <= 0)
                     {
                     }
                     else
                     {
+                        // Count the number of frames
                         frames = frames + 1.0;
-                        double difference = std::abs((steeringWheelAngle - gsr.groundSteering()) / gsr.groundSteering()) * 100;
 
-                        if (difference <= 25.0 && difference >= -25.0)
-                        {
-                            accuracy = accuracy + 1.0;
+                        // Check if the steering wheel angle is within 25% of the ground steering
+                        if(gsrSteering < 0){
+                            if(steeringWheelAngle >= 1.25 * gsrSteering && steeringWheelAngle <= 0.75 * gsrSteering){
+                                accuracy = accuracy + 1.0;
+                            }
+                        } else {
+                            if(steeringWheelAngle <= 1.25 * gsrSteering && steeringWheelAngle >= 0.75 * gsrSteering){
+                                accuracy = accuracy + 1.0;
+                            }
                         }
+
+                        // Print the accuracy of the steering wheel angle
                         cout << "Accuracy: " << accuracy << "/" << frames << " = " << (accuracy / frames) * 100 << "%" << endl;
                     }
                 }
 
-                if (calculateTimeTaken)
+                cout << "group_05;" << sampleTimeStamp << ";" << steeringWheelAngle << endl;
+
+                // Display the average processing time
+                if (getPerformance)
                 {
                     // Overlay processing time
                     int margin = 30;
@@ -215,13 +213,11 @@ int32_t main(int32_t argc, char **argv)
                     cv::putText(img, ss.str(), Point(img.cols - 200 - margin, margin), FONT_HERSHEY_SIMPLEX, 0.5, Scalar(0, 0, 0), 1);
 
                     // Print processing time to console
-                    /*
-                    if (printInfo) {
-                        cout << ss.str() << endl;
-                    }
-                    */
+                    cout << ss.str() << endl;
+                    
                 }
 
+                // Plot a graph of the steering wheel angle
                 if (plotGraph)
                 {
                     // Add the data to the csv file (create if it doesn't exist)
