@@ -6,22 +6,15 @@
 
 ## 🚘 IntelliDrive
 
+<img src="assets/toy-story.gif" alt="Demo" width="300" align="right"/>
+
 **IntelliDrive** is a student developed project that aims to provide **software solution for self-driving cars**. At the helicopter perspective, the algorithm calculates ground steering wheel angle based on the recording data by processing image frame by frame.
 The software is shipped as a C++ microservice integrated with [opendlv-vehicle-view](https://github.com/chalmers-revere/opendlv-vehicle-view) and [h264-decoder](https://github.com/chalmers-revere/opendlv-video-h264-decoder) microservices, algorithm was developed in a data-driven way.
 
-<div style="display: flex; flex-direction: row; justify-content: center;">
-
-<div>
 For detecting the cones our algorithm is using HSV filtering followed by noise reduction and multiple morphological operations. Afterwards we applied object detection technologies presented by OpenCV library and separated yellow and blue cones into two distinct arrays ready to be processed by the angle calculation algorithm.
 
 <div style="margin-top: 20px;"></div>
 Steering wheel angle algorithm is composed of multiple steps contributing to the final result. Firstly, the desired angle is derived using trigonometry and cone coordinates from the previous step. Moreover, we are using Angular Velocity calculations to eliminate sharp turns in case the direction is not changing drastically. With the help of Linear Regression we could calculate the coefficients and later fine-tune them manually to achieve the best results.
-
-</div>
-
-<img src="assets/toy-story.gif" alt="Demo" width="250"/>
-
-</div>
 
 <img src="assets/demo.webp" alt="Demo" width="500" style="margin-top: 20px"/>
 
@@ -123,7 +116,7 @@ Commit messages should be meaningful yet concise. Commit messages should follow 
 ## 🫶🏻 Authors and acknowledgment
 
 - Parisa Babaei [@parisab]
-- Adam Faundez Laurokari [@faumdez]
+- Adam Faundez Laurokari [@faundez]
 - Mariia Zabolotnia [@mariiaz]
 - David Schön [@schonda]
 
