@@ -41,10 +41,12 @@ build-and-test:
   except:
     - tags
   script:
-    - docker build -f angle-prediction/Dockerfile.amd64 . 
+    - cd angle-prediction
+    - docker build -f Dockerfile . 
 
 #  This section describes what shall be done to deploy artefacts from the project.
-#    - docker build -f angle-prediction/Dockerfile.amd64 . --output . --target copy-
+#    - cd angle-prediction
+#    - docker build -f Dockerfile . --output . --target copy-
 #  artifacts:
 #    name: ${CI_JOB_NAME}-${CI_COMMIT_REF_NAME}-${CI_COMMIT_SHA}
 #    expire_in: 20 days
@@ -79,4 +81,5 @@ release:
     - docker buildx ls df -h
     - docker login -u gitlab-ci-token -p ${CI_JOB_TOKEN} ${CI_REGISTRY}
   script:
-    - docker buildx build --platform $BUILDX_PLATFORM  -f angle-prediction/Dockerfile.amd64 -t "$CI_REGISTRY_IMAGE":"$CI_COMMIT_TAG" --push .
+    - cd angle-prediction
+    - docker buildx build --platform $BUILDX_PLATFORM  -f Dockerfile -t "$CI_REGISTRY_IMAGE":"$CI_COMMIT_TAG" --push .
