@@ -38,10 +38,6 @@ cv::Scalar maxBlue = cv::Scalar(130, 255, 130);
 cv::Scalar minYellow = cv::Scalar(20, 98, 125);
 cv::Scalar maxYellow = cv::Scalar(45, 232, 255);
 
-// Initalize global variables that change the execution of the program
-bool showAllContours = false;
-bool addLegend = true;
-
 using namespace cv;
 using namespace std;
 
@@ -87,7 +83,7 @@ void ConeDetection::drawSizeLegend(cv::Mat &img, double minArea, double maxArea)
     putText(img, "minArea & maxArea", textCenter, cv::FONT_HERSHEY_SIMPLEX, 0.5, cv::Scalar(0, 0, 0), 1);
 }
 
-void ConeDetection::processCones(const cv::Mat &mask, cv::Mat &img, std::vector<ConeData> &coneInfo, double minArea, double maxArea, bool isBlue)
+void ConeDetection::processCones(const cv::Mat &mask, cv::Mat &img, std::vector<ConeData> &coneInfo, double minArea, double maxArea, bool isBlue, bool verbose)
 {
 
     cv::Mat processedMask = mask.clone();
@@ -125,16 +121,10 @@ void ConeDetection::processCones(const cv::Mat &mask, cv::Mat &img, std::vector<
             double distance = std::sqrt(std::pow(centroid.x - referencePointX, 2) + std::pow(centroid.y - referencePointY, 2));
             coneInfo.push_back(ConeData{centroid, distance});
         }
-
-        if (showAllContours)
-        {
-            cv::Rect rectAllContours = cv::boundingRect(contours[i]);
-            cv::rectangle(img, rectAllContours.tl(), rectAllContours.br(), cv::Scalar(0, 255, 0), 3);
-        }
     }
 }
 
-void ConeDetection::detectCones(cv::Mat &img, std::vector<ConeData> &blueConeInfo, std::vector<ConeData> &yellowConeInfo, double minArea, double maxArea)
+void ConeDetection::detectCones(cv::Mat &img, std::vector<ConeData> &blueConeInfo, std::vector<ConeData> &yellowConeInfo, double minArea, double maxArea, bool verbose)
 {
     // initialize HSV image
     cv::Mat imgHSV;
@@ -164,13 +154,8 @@ void ConeDetection::detectCones(cv::Mat &img, std::vector<ConeData> &blueConeInf
     cv::Mat carHYellow = maskYellow(cv::Rect(0, maskYellow.rows - car, maskYellow.cols, car));
     carHYellow.setTo(cv::Scalar(0));
 
-    processCones(maskBlue, img, blueConeInfo, minArea, maxArea, true);
-    processCones(maskYellow, img, yellowConeInfo, minArea, maxArea, false);
-
-    if (showAllContours)
-    {
-        cv::imshow("All Contours", imgAllContours);
-    }
+    processCones(maskBlue, img, blueConeInfo, minArea, maxArea, true, verbose);
+    processCones(maskYellow, img, yellowConeInfo, minArea, maxArea, false, verbose);
 
     // sort the cones by distance
     sort(blueConeInfo.begin(), blueConeInfo.end(), [this](const ConeData &cone1, const ConeData &cone2)
@@ -178,12 +163,10 @@ void ConeDetection::detectCones(cv::Mat &img, std::vector<ConeData> &blueConeInf
     sort(yellowConeInfo.begin(), yellowConeInfo.end(), [this](const ConeData &cone1, const ConeData &cone2)
          { return this->compareDistance(cone1, cone2); });
 
-    // add legend to the image
-    if (addLegend)
+    if (verbose)
     {
         drawSizeLegend(img, minArea, maxArea);
+        cv::imshow("Color-Space Image Blue", maskBlue);
+        cv::imshow("Color-Space Image Yellow", maskYellow);
     }
-
-    cv::imshow("Color-Space Image Blue", maskBlue);
-    cv::imshow("Color-Space Image Yellow", maskYellow);
 }
