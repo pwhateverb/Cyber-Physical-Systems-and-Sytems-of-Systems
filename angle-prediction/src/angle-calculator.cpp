@@ -9,8 +9,8 @@ double AngleCalculator::getAngle(double x1, double y1, double x2, double y2)
 {
     double deltaY = y2 - y1;
     double deltaX = x2 - x1;
-    
-    // If the change in x is 0, return 0 to prevent division by 0
+
+    // If the change in y is 0, return 0 to prevent division by 0
     if (deltaY == 0)
     {
         return 0;
@@ -38,7 +38,6 @@ double AngleCalculator::calculateAngle(std::vector<ConeData> &blueConeInfo, std:
     else if (blueSize >= 1 && yellowSize >= 1)
     {
         double angle1 = getAngle(blueConeInfo[0].centroid.x, blueConeInfo[0].centroid.y, carX, carY);
-        ;
         double angle2 = getAngle(yellowConeInfo[0].centroid.x, yellowConeInfo[0].centroid.y, carX, carY);
         error = (angle1 + angle2) / 2;
     }
