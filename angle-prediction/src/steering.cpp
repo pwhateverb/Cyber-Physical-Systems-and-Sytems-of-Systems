@@ -49,15 +49,19 @@ int32_t main(int32_t argc, char **argv)
         const std::string NAME{commandlineArguments["name"]};
         const uint32_t WIDTH{static_cast<uint32_t>(std::stoi(commandlineArguments["width"]))};
         const uint32_t HEIGHT{static_cast<uint32_t>(std::stoi(commandlineArguments["height"]))};
+        const bool VERBOSE{commandlineArguments.count("verbose") != 0};
 
         // Check if the user has set any flags for the program
-        if(commandlineArguments.count("printAccuracy")){
+        if (commandlineArguments.count("printAccuracy"))
+        {
             printAccuracy = true;
         }
-        if(commandlineArguments.count("getPerformance")){
+        if (commandlineArguments.count("getPerformance"))
+        {
             getPerformance = true;
         }
-        if(commandlineArguments.count("plotGraph")){
+        if (commandlineArguments.count("plotGraph"))
+        {
             plotGraph = true;
         }
 
@@ -144,7 +148,7 @@ int32_t main(int32_t argc, char **argv)
 
                 // Detect cones in the image
                 ConeDetection coneDetection;
-                coneDetection.detectCones(img, blueConeInfo, yellowConeInfo, minArea, maxArea);
+                coneDetection.detectCones(img, blueConeInfo, yellowConeInfo, minArea, maxArea, VERBOSE);
 
                 int referencePointX = img.cols / 2;
                 int referencePointY = (img.rows / 4) * 3;
@@ -168,12 +172,17 @@ int32_t main(int32_t argc, char **argv)
                         frames = frames + 1.0;
 
                         // Check if the steering wheel angle is within 25% of the ground steering
-                        if(gsrSteering < 0){
-                            if(steeringWheelAngle >= 1.25 * gsrSteering && steeringWheelAngle <= 0.75 * gsrSteering){
+                        if (gsrSteering < 0)
+                        {
+                            if (steeringWheelAngle >= 1.25 * gsrSteering && steeringWheelAngle <= 0.75 * gsrSteering)
+                            {
                                 accuracy = accuracy + 1.0;
                             }
-                        } else {
-                            if(steeringWheelAngle <= 1.25 * gsrSteering && steeringWheelAngle >= 0.75 * gsrSteering){
+                        }
+                        else
+                        {
+                            if (steeringWheelAngle <= 1.25 * gsrSteering && steeringWheelAngle >= 0.75 * gsrSteering)
+                            {
                                 accuracy = accuracy + 1.0;
                             }
                         }
@@ -214,7 +223,6 @@ int32_t main(int32_t argc, char **argv)
 
                     // Print processing time to console
                     cout << ss.str() << endl;
-                    
                 }
 
                 // Plot a graph of the steering wheel angle
@@ -226,7 +234,11 @@ int32_t main(int32_t argc, char **argv)
                     csvFile << sampleTimeStamp << ", " << steeringWheelAngle << ", " << endl;
                     csvFile.close();
                 }
-                cv::imshow(sharedMemory->name().c_str(), img);
+
+                if (VERBOSE)
+                {
+                    cv::imshow(sharedMemory->name().c_str(), img);
+                }
             }
             if (nullptr != iplimage)
             {
