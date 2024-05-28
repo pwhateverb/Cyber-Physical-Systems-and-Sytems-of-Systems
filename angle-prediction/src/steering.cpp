@@ -228,9 +228,14 @@ int32_t main(int32_t argc, char **argv)
                 // Plot a graph of the steering wheel angle
                 if (plotGraph)
                 {
+                    int video = 0;
+                    if (commandlineArguments.count("plotGraph"))
+                    {
+                        video = std::stoi(commandlineArguments["plotGraph"]);
+                    }
                     // Add the data to the csv file (create if it doesn't exist)
                     ofstream csvFile;
-                    csvFile.open("data.csv", ios::app);
+                    csvFile.open("data" + std::to_string(video) + ".csv", std::ios::app);
                     csvFile << sampleTimeStamp << ", " << steeringWheelAngle << ", " << endl;
                     csvFile.close();
                 }
