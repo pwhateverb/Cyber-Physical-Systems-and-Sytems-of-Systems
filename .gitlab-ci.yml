@@ -107,7 +107,7 @@ plot:
       for i in 144821 145043 145233 145641 150001
       do
         # Run curr-commit algorithm
-        docker run --rm --ipc=host --network host -v /tmp:/tmp -v $PWD:/host opendlv-h264-replay:latest --cid=253 --name=img CID-140-recording-2020-03-18_${i}-selection.rec &
+        docker run --rm --ipc=host --network host -v /tmp:/tmp -v $PWD:/host opendlv-h264-replay:latest --cid=253 --name=img ../videos/CID-140-recording-2020-03-18_${i}-selection.rec &
         VID_PID=$!
         
         docker run --rm --ipc=host --network host -v /tmp:/tmp -v $PWD/test_data:/app current --cid=253 --name=img --width=640 --height=480 &
@@ -117,7 +117,7 @@ plot:
         wait $CURR_PID
 
         # Run prev-commit algorithm
-        docker run --rm --ipc=host --network host -v /tmp:/tmp -v $PWD:/host opendlv-h264-replay:latest --cid=253 --name=img CID-140-recording-2020-03-18_${i}-selection.rec &
+        docker run --rm --ipc=host --network host -v /tmp:/tmp -v $PWD:/host opendlv-h264-replay:latest --cid=253 --name=img ../videos/CID-140-recording-2020-03-18_${i}-selection.rec &
         VID_PID=$!
         
         docker run --rm --ipc=host --network host -v /tmp:/tmp -v $PWD/test_data:/app previous --cid=253 --name=img --width=640 --height=480 &
