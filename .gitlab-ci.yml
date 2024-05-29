@@ -133,7 +133,7 @@ plot:
         wait $PREV_PID
 
         cd ..
-        ls -a
+        ls -a new_data
 
         chmod +xrw new_data/data${i}.csv
         chmod +xrw old_data/data${i}.csv
