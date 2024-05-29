@@ -112,6 +112,8 @@ plot:
         cd videos
         docker run --rm --ipc=host --network host -v /tmp:/tmp -v $PWD:/host opendlv-h264-replay:latest --cid=253 --name=img /host/CID-140-recording-2020-03-18_${i}-selection.rec &
         VID_PID=$!
+
+        sleep 1
         
         cd ../new_data
         docker run --rm --ipc=host --network host -v /tmp:/tmp -v $PWD:/host current --video=${i} --cid=253 --name=img --width=640 --height=480 --plotGraph &
@@ -124,6 +126,8 @@ plot:
         cd ../videos
         docker run --rm --ipc=host --network host -v /tmp:/tmp -v $PWD:/host opendlv-h264-replay:latest --cid=253 --name=img /host/CID-140-recording-2020-03-18_${i}-selection.rec &
         VID_PID=$!
+
+        sleep 1
         
         cd ../old_data
         docker run --rm --ipc=host --network host -v /tmp:/tmp -v $PWD:/host previous --video=${i} --cid=253 --name=img --width=640 --height=480 --plotGraph &
