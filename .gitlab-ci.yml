@@ -97,11 +97,12 @@ plot:
     - git checkout $CI_COMMIT_BRANCH && git pull
     - git reset --hard HEAD~1
     - docker build -t previous -f Dockerfile .
+    - cd ..
     - git pull
     - git clone https://github.com/chalmers-revere/opendlv-video-h264-replay.git
     - cd opendlv-video-h264-replay
     - docker build -t opendlv-h264-replay:latest -f Dockerfile .
-    - cd ../..
+    - cd ..
     - mkdir -p test_data
     - |-
       for i in 144821 145043 145233 145641 150001
