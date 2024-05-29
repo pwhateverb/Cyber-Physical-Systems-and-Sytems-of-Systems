@@ -229,9 +229,9 @@ int32_t main(int32_t argc, char **argv)
                 if (plotGraph)
                 {
                     int video = 0;
-                    if (commandlineArguments.count("plotGraph"))
+                    if (commandlineArguments.count("video"))
                     {
-                        video = std::stoi(commandlineArguments["plotGraph"]);
+                        video = std::stoi(commandlineArguments["video"]);
                     }
                     // Add the data to the csv file (create if it doesn't exist)
                     ofstream csvFile;

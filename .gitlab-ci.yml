@@ -103,38 +103,37 @@ plot:
     - cd opendlv-video-h264-replay
     - docker build -t opendlv-h264-replay:latest -f Dockerfile .
     - cd ..
-    - mkdir -p test_data
+    - mkdir -p new_data
+    - mkdir -p old_data
     - |-
       for i in 144821 145043 145233 145641 150001
       do
         # Run curr-commit algorithm
         cd videos
-        ls -a
         docker run --rm --ipc=host --network host -v /tmp:/tmp -v $PWD:/host opendlv-h264-replay:latest --cid=253 --name=img /host/CID-140-recording-2020-03-18_${i}-selection.rec &
         VID_PID=$!
         
-        cd ..
-        echo "------------------"
-        ls -a
-        docker run --rm --ipc=host --network host -v /tmp:/tmp -v $PWD/test_data:/app current --cid=253 --name=img --width=640 --height=480 &
+        cd ../new_data
+        docker run --rm --ipc=host --network host -v /tmp:/tmp -v $PWD:/app current --video=${i} --cid=253 --name=img --width=640 --height=480 &
         CURR_PID=$!
         
         wait $VID_PID
         wait $CURR_PID
 
         # Run prev-commit algorithm
-        cd videos
+        cd ../videos
         docker run --rm --ipc=host --network host -v /tmp:/tmp -v $PWD:/host opendlv-h264-replay:latest --cid=253 --name=img /host/CID-140-recording-2020-03-18_${i}-selection.rec &
         VID_PID=$!
         
-        cd ..
-        docker run --rm --ipc=host --network host -v /tmp:/tmp -v $PWD/test_data:/app previous --cid=253 --name=img --width=640 --height=480 &
+        cd ../old_data
+        docker run --rm --ipc=host --network host -v /tmp:/tmp -v $PWD:/app previous --video=${i} --cid=253 --name=img --width=640 --height=480 &
         PREV_PID=$!
 
         wait $VID_PID
         wait $PREV_PID
 
-        chmod +xrw test_data/data${i}.csv
+        chmod +xrw new_data/data${i}.csv
+        chmod +xrw old_data/data${i}.csv
       done
     - cd angle-prediction
     #- gnuplot plotter.txt
