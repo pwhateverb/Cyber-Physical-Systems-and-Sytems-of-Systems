@@ -114,7 +114,7 @@ plot:
         VID_PID=$!
         
         cd ../new_data
-        docker run --rm --ipc=host --network host -v /tmp:/tmp -v $PWD:/host current --video=${i} --cid=253 --name=img --width=640 --height=480 &
+        docker run --rm --ipc=host --network host -v /tmp:/tmp -v $PWD:/host current --video=${i} --cid=253 --name=img --width=640 --height=480 --plotGraph &
         CURR_PID=$!
         
         wait $VID_PID
@@ -126,7 +126,7 @@ plot:
         VID_PID=$!
         
         cd ../old_data
-        docker run --rm --ipc=host --network host -v /tmp:/tmp -v $PWD:/host previous --video=${i} --cid=253 --name=img --width=640 --height=480 &
+        docker run --rm --ipc=host --network host -v /tmp:/tmp -v $PWD:/host previous --video=${i} --cid=253 --name=img --width=640 --height=480 --plotGraph &
         PREV_PID=$!
 
         wait $VID_PID
