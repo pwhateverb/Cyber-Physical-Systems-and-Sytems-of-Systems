@@ -132,6 +132,9 @@ plot:
         wait $VID_PID
         wait $PREV_PID
 
+        cd ..
+        ls -a
+
         chmod +xrw new_data/data${i}.csv
         chmod +xrw old_data/data${i}.csv
       done
