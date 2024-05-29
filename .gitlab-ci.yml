@@ -110,7 +110,7 @@ plot:
         # Run curr-commit algorithm
         cd videos
         ls -a
-        docker run --rm --ipc=host --network host -v /tmp:/tmp -v $PWD:/host opendlv-h264-replay:latest --cid=253 --name=img CID-140-recording-2020-03-18_${i}-selection.rec &
+        docker run --rm --ipc=host --network host -v /tmp:/tmp -v $PWD:/host opendlv-h264-replay:latest --cid=253 --name=img /host/CID-140-recording-2020-03-18_${i}-selection.rec &
         VID_PID=$!
         
         cd ..
@@ -124,7 +124,7 @@ plot:
 
         # Run prev-commit algorithm
         cd videos
-        docker run --rm --ipc=host --network host -v /tmp:/tmp -v $PWD:/host opendlv-h264-replay:latest --cid=253 --name=img CID-140-recording-2020-03-18_${i}-selection.rec &
+        docker run --rm --ipc=host --network host -v /tmp:/tmp -v $PWD:/host opendlv-h264-replay:latest --cid=253 --name=img /host/CID-140-recording-2020-03-18_${i}-selection.rec &
         VID_PID=$!
         
         cd ..
