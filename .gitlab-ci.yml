@@ -149,7 +149,6 @@ plot:
         wait $VID_PID
 
         cd ..
-        ls -a new_data
 
         chmod +xrw new_data/data${i}.csv
         chmod +xrw old_data/data${i}.csv
@@ -157,6 +156,7 @@ plot:
     - cd angle-prediction
     - gnuplot plotter.txt
   artifacts:
+    expire_in: 30 days
     paths:
       - angle-prediction/144821.png
       - angle-prediction/145043.png
