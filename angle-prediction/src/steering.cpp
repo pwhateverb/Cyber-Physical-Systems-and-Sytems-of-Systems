@@ -117,7 +117,7 @@ int32_t main(int32_t argc, char **argv)
 
             // Endless loop; end the program by pressing Ctrl-C.
             // Waits for 10 ms to allow the cone detection to be visible when running the program
-            while (od4.isRunning() && cv::waitKey(10) && sharedMemory->valid())
+            while (od4.isRunning() && sharedMemory->valid())
             {
                 cv::Mat img;
 
@@ -243,6 +243,7 @@ int32_t main(int32_t argc, char **argv)
                 if (VERBOSE)
                 {
                     cv::imshow(sharedMemory->name().c_str(), img);
+                    cv::waitKey(1);
                 }
             }
             if (nullptr != iplimage)
