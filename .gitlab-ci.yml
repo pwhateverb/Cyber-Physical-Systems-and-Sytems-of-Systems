@@ -119,14 +119,14 @@ plot:
         docker run --rm --ipc=host --network host -v /tmp:/tmp -v $PWD:/host current --video=${i} --cid=253 --name=img --width=640 --height=480 --plotGraph &
         CURR_PID=$!
         
-        wait $VID_PID
-        VID_EXIT_STATUS=$?
+        wait $CURR_PID
+        CURR_EXIT_STATUS=$?
 
-        if [ $VID_EXIT_STATUS -ne 0 ]; then
-            kill $CURR_PID
+        if [ $CURR_EXIT_STATUS -ne 0 ]; then
+            kill $VID_PID
         fi
 
-        wait $CURR_PID
+        wait $VID_PID
 
         # Run prev-commit algorithm
         cd ../videos
@@ -139,14 +139,14 @@ plot:
         docker run --rm --ipc=host --network host -v /tmp:/tmp -v $PWD:/host previous --video=${i} --cid=253 --name=img --width=640 --height=480 --plotGraph &
         PREV_PID=$!
 
-        wait $VID_PID
-        VID_EXIT_STATUS=$?
+        wait $PREV_PID
+        PREV_EXIT_STATUS=$?
 
-        if [ $VID_EXIT_STATUS -ne 0 ]; then
-            kill $PREV_PID
+        if [ $PREV_EXIT_STATUS -ne 0 ]; then
+            kill $VID_PID
         fi
         
-        wait $PREV_PID
+        wait $VID_PID
 
         cd ..
         ls -a new_data
