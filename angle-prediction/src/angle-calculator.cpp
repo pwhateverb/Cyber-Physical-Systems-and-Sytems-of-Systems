@@ -56,7 +56,7 @@ double AngleCalculator::calculateAngle(std::vector<ConeData> &blueConeInfo, std:
     double finalAngle;
 
     // Constants derived with the use of linear regression
-    finalAngle = error * 0.0003 + angularVelocity * 0.0003;
+    finalAngle = error * 0.0001 + angularVelocity * 0.003;
 
     // Limit the steering wheel angle to the maximum and minimum values.
     // Set the new value to catch +/-25% around the edges
