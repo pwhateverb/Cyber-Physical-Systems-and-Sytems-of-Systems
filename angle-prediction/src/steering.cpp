@@ -236,7 +236,7 @@ int32_t main(int32_t argc, char **argv)
                     // Add the data to the csv file (create if it doesn't exist)
                     ofstream csvFile;
                     csvFile.open("../../host/data" + std::to_string(video) + ".csv", std::ios::app);
-                    csvFile << sampleTimeStamp << ", " << steeringWheelAngle << ", " << endl;
+                    csvFile << sampleTimeStamp << ", " << steeringWheelAngle << endl;
                     csvFile.close();
                 }
 
