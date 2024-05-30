@@ -1,7 +1,7 @@
 set terminal pngcairo size 1920,1080
 set datafile separator ","
 
-do for [i=144821,145043,145233,145641,150001] {
+do for [i in "144821 145043 145233 145641 150001"] {
 	png_file = sprintf("%d.png",i)
 	set output png_file
 	current = sprintf("../new_data/data%d.csv",i)
