@@ -158,8 +158,8 @@ plot:
     - gnuplot plotter.txt
   artifacts:
     paths:
-      - src/scripts/graph1.png
-      - src/scripts/graph2.png
-      - src/scripts/graph3.png
-      - src/scripts/graph4.png
-      - src/scripts/graph5.png
+      - angle-prediction/144821.png
+      - angle-prediction/145043.png
+      - angle-prediction/145233.png
+      - angle-prediction/145641.png
+      - angle-prediction/150001.png
