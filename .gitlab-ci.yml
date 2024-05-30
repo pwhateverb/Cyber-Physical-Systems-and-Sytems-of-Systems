@@ -120,6 +120,12 @@ plot:
         CURR_PID=$!
         
         wait $VID_PID
+        VID_EXIT_STATUS=$?
+
+        if [ $VID_EXIT_STATUS -ne 0 ]; then
+            kill $CURR_PID
+        fi
+
         wait $CURR_PID
 
         # Run prev-commit algorithm
@@ -134,6 +140,12 @@ plot:
         PREV_PID=$!
 
         wait $VID_PID
+        VID_EXIT_STATUS=$?
+
+        if [ $VID_EXIT_STATUS -ne 0 ]; then
+            kill $PREV_PID
+        fi
+        
         wait $PREV_PID
 
         cd ..

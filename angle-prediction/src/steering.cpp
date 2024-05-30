@@ -192,7 +192,7 @@ int32_t main(int32_t argc, char **argv)
                     }
                 }
 
-                cout << "group_05;" << sampleTimeStamp << ";" << steeringWheelAngle << endl;
+                // cout << "group_05;" << sampleTimeStamp << ";" << steeringWheelAngle << endl;
 
                 // Display the average processing time
                 if (getPerformance)
