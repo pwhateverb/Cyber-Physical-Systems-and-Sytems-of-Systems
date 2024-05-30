@@ -155,7 +155,7 @@ plot:
         chmod +xrw old_data/data${i}.csv
       done
     - cd angle-prediction
-    #- gnuplot plotter.txt
+    - gnuplot plotter.txt
   artifacts:
     paths:
       - src/scripts/graph1.png

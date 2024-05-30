@@ -1,22 +1,17 @@
-# Set the input file name
-datafile = "data.csv"
+set terminal pngcairo size 1920,1080
+set datafile separator ","
 
-# Set the output file name
-outputfile = "plot.png"
-
-# Set the title and labels for the plot
-set title "Angle vs. Time"
-set xlabel "Time"
-set ylabel "Angle"
-
-# Set the legend
-set key top left
-
-# Plot the data
-plot datafile using 1:2 with lines title "Angle 1", \
-     datafile using 1:3 with lines title "Angle 2"
-
-# Save the plot to a file
-set terminal pngcairo
-set output outputfile
-replot
+do for [i=144821,145043,145233,145641,150001] {
+	png_file = sprintf("%d.png",i)
+	set output png_file
+	current = sprintf("../new_data/data%d.csv",i)
+	previous = sprintf("../old_data/data%d.csv",i)
+	gsr = sprintf("../gsr/%d.csv",i)
+	set xlabel "Sample Timestamp"
+	set ylabel "Ground Steering Request"
+	set key outside
+	plot \
+	current using 1:2 title "Current Commit" with lines lw 1, \
+	gsr using 1:2 title "Ground Truth" with lines lw 2, \
+	previous using 1:2 title "Previous Commit" with lines lw 1
+}
