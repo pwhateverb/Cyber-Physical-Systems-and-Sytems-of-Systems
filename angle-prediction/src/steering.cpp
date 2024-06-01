@@ -117,7 +117,7 @@ int32_t main(int32_t argc, char **argv)
 
             // Endless loop; end the program by pressing Ctrl-C.
             // Waits for 10 ms to allow the cone detection to be visible when running the program
-            while (od4.isRunning() && cv::waitKey(10))
+            while (od4.isRunning() && sharedMemory->valid())
             {
                 cv::Mat img;
 
@@ -192,7 +192,7 @@ int32_t main(int32_t argc, char **argv)
                     }
                 }
 
-                cout << "group_05;" << sampleTimeStamp << ";" << steeringWheelAngle << endl;
+                // cout << "group_05;" << sampleTimeStamp << ";" << steeringWheelAngle << endl;
 
                 // Display the average processing time
                 if (getPerformance)
@@ -228,16 +228,22 @@ int32_t main(int32_t argc, char **argv)
                 // Plot a graph of the steering wheel angle
                 if (plotGraph)
                 {
+                    int video = 0;
+                    if (commandlineArguments.count("video"))
+                    {
+                        video = std::stoi(commandlineArguments["video"]);
+                    }
                     // Add the data to the csv file (create if it doesn't exist)
                     ofstream csvFile;
-                    csvFile.open("data.csv", ios::app);
-                    csvFile << sampleTimeStamp << ", " << steeringWheelAngle << ", " << endl;
+                    csvFile.open("../../host/data" + std::to_string(video) + ".csv", std::ios::app);
+                    csvFile << sampleTimeStamp << ", " << steeringWheelAngle << endl;
                     csvFile.close();
                 }
 
                 if (VERBOSE)
                 {
                     cv::imshow(sharedMemory->name().c_str(), img);
+                    cv::waitKey(1);
                 }
             }
             if (nullptr != iplimage)

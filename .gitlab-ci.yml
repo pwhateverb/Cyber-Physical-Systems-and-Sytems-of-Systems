@@ -27,6 +27,7 @@ services:
 stages:
   - build
   - deploy
+  - plot
 
 # Display information before we start the build.
 before_script:
@@ -79,3 +80,86 @@ release:
   script:
     - cd angle-prediction
     - docker buildx build --platform $BUILDX_PLATFORM  -f Dockerfile -t "$CI_REGISTRY_IMAGE":"$CI_COMMIT_TAG" --push .
+
+plot:
+  tags:
+    - docker-build
+  needs:
+    - job: build-and-test
+  allow_failure: true # Allow this job to fail while we are still developing the script
+  stage: plot
+  before_script:
+    - apk update
+    - apk add --no-cache gnuplot
+  script:
+    - cd angle-prediction
+    - docker build -t current -f Dockerfile .
+    - git checkout $CI_COMMIT_BRANCH && git pull
+    - git reset --hard HEAD~1
+    - docker build -t previous -f Dockerfile .
+    - cd ..
+    - git pull
+    - git clone https://github.com/chalmers-revere/opendlv-video-h264-replay.git
+    - cd opendlv-video-h264-replay
+    - docker build -t opendlv-h264-replay:latest -f Dockerfile .
+    - cd ..
+    - mkdir -p new_data
+    - mkdir -p old_data
+    - |-
+      for i in 144821 145043 145233 145641 150001
+      do
+        # Run curr-commit algorithm
+        cd videos
+        docker run --rm --ipc=host --network host -v /tmp:/tmp -v $PWD:/host opendlv-h264-replay:latest --cid=253 --name=img /host/CID-140-recording-2020-03-18_${i}-selection.rec &
+        VID_PID=$!
+
+        sleep 1
+        
+        cd ../new_data
+        docker run --rm --ipc=host --network host -v /tmp:/tmp -v $PWD:/host current --video=${i} --cid=253 --name=img --width=640 --height=480 --plotGraph &
+        CURR_PID=$!
+        
+        wait $CURR_PID
+        CURR_EXIT_STATUS=$?
+
+        if [ $CURR_EXIT_STATUS -ne 0 ]; then
+            kill $VID_PID
+        fi
+
+        wait $VID_PID
+
+        # Run prev-commit algorithm
+        cd ../videos
+        docker run --rm --ipc=host --network host -v /tmp:/tmp -v $PWD:/host opendlv-h264-replay:latest --cid=253 --name=img /host/CID-140-recording-2020-03-18_${i}-selection.rec &
+        VID_PID=$!
+
+        sleep 1
+        
+        cd ../old_data
+        docker run --rm --ipc=host --network host -v /tmp:/tmp -v $PWD:/host previous --video=${i} --cid=253 --name=img --width=640 --height=480 --plotGraph &
+        PREV_PID=$!
+
+        wait $PREV_PID
+        PREV_EXIT_STATUS=$?
+
+        if [ $PREV_EXIT_STATUS -ne 0 ]; then
+            kill $VID_PID
+        fi
+        
+        wait $VID_PID
+
+        cd ..
+
+        chmod +xrw new_data/data${i}.csv
+        chmod +xrw old_data/data${i}.csv
+      done
+    - cd angle-prediction
+    - gnuplot plotter.txt
+  artifacts:
+    expire_in: 30 days
+    paths:
+      - angle-prediction/144821.png
+      - angle-prediction/145043.png
+      - angle-prediction/145233.png
+      - angle-prediction/145641.png
+      - angle-prediction/150001.png
