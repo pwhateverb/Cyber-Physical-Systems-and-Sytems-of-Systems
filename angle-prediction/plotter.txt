@@ -1,4 +1,4 @@
-set terminal pngcairo size 1920,1080
+set terminal pngcairo size 2400,1350 font "Arial,10"
 set datafile separator ","
 
 do for [i in "144821 145043 145233 145641 150001"] {
@@ -10,7 +10,7 @@ do for [i in "144821 145043 145233 145641 150001"] {
     gsr = sprintf("../gsr/%d.csv",i_num)
     set xlabel "Timestamp"
     set ylabel "GSR"
-    set key outside
+    set key outside font "Arial,8"
     plot \
     current using 1:2 title "This Commit" with lines lw 1.0, \
     gsr using 1:2 title "Ground Truth" with lines lw 2.0, \
