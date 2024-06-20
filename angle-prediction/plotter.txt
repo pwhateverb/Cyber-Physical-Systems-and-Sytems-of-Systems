@@ -8,11 +8,11 @@ do for [i in "144821 145043 145233 145641 150001"] {
     current = sprintf("../new_data/data%d.csv",i_num)
     previous = sprintf("../old_data/data%d.csv",i_num)
     gsr = sprintf("../gsr/%d.csv",i_num)
-    set xlabel "Sample Timestamp"
-    set ylabel "Ground Steering Request"
+    set xlabel "Timestamp"
+    set ylabel "GSR"
     set key outside
     plot \
-    current using 1:2 title "Current Commit" with lines lw 1, \
-    gsr using 1:2 title "Ground Truth" with lines lw 2, \
-    previous using 1:2 title "Previous Commit" with lines lw 1
+    current using 1:2 title "This Commit" with lines lw 1.0, \
+    gsr using 1:2 title "Ground Truth" with lines lw 2.0, \
+    previous using 1:2 title "Last Commit" with lines lw 1.0
 }
